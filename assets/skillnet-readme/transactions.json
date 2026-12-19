@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "embedding_model": "hand-authored-example",
+  "embedding_base_url": "",
+  "skills": [
+    {
+      "skill_id": "csv-quality-checker",
+      "name": "csv-quality-checker",
+      "path": "./demo_analysis_skills/csv-quality-checker",
+      "source": "---\nname: csv-quality-checker\ndescription: Check a transaction CSV and produce a read-only data quality report.\n---\n# CSV quality check\n\nInput: a UTF-8 transaction CSV with a header row and an amount column.\nUse Python standard-library csv, decimal and json modules.\n\n1. Read the CSV and check row widths, missing cells and duplicate rows.\n2. Check that each amount parses as a finite Decimal. Record invalid values.\n3. Write quality-report.json with the CSV path, row count, issue counts and\n   passed=true only when at least one data row exists and every check passes.\n4. Return the report and unchanged CSV paths. A passing report allows amount\n   summarizers to use this CSV; otherwise the user must resolve the issues.\n\nNever fill, delete, deduplicate or overwrite source data. Report malformed CSV\nor a missing amount column as a failed check. Do not compute transaction means.\n",
+      "content_hash": "054219ee5889475fb6c578f1c2effb765a94e91cac5988aa8b61465b132fdb19",
+      "profile": {
+        "capability": {
+          "text": "Check a transaction CSV and produce a read-only data quality report.",
+          "evidence": [{"line": 3}]
+        },
+        "when_to_use": [{"text": "Transaction CSV with an amount column", "evidence": [{"line": 7}]}],
+        "scenarios": [
+          {
+            "name": "Review a transaction report",
+            "before": [{"text": "Transaction CSV with an amount column", "evidence": [{"line": 7}]}],
+            "after": [
+              {
+                "text": "quality-report.json and the unchanged CSV",
+                "evidence": [{"line": 12}, {"line": 14}]
+              }
+            ]
+          }
+        ],
+        "inputs": [{"text": "Transaction CSV with an amount column", "evidence": [{"line": 7}]}],
+        "outputs": [{"text": "quality-report.json and the unchanged CSV", "evidence": [{"line": 12}, {"line": 14}]}],
+        "constraints": [{"text": "Fail if the amount column is missing", "evidence": [{"line": 17}, {"line": 18}]}],
+        "tools": [{"text": "Python standard library", "evidence": [{"line": 8}]}]
+      }
+    },
+    {
+      "skill_id": "csv-amount-summary",
+      "name": "csv-amount-summary",
+      "path": "./demo_analysis_skills/csv-amount-summary",
+      "source": "---\nname: csv-amount-summary\ndescription: Calculate transaction count, total and mean using Python's standard library.\n---\n# Transaction amount summary\n\nInput: a UTF-8 CSV with an amount column and a passing quality-report.json\nfor that unchanged file. Amounts must be finite decimals in one currency.\n\n1. Read the report with json; confirm its CSV path and passed=true status.\n2. Read the CSV with csv.DictReader and parse amounts using decimal.Decimal.\n3. Calculate count, total and arithmetic mean; return them in a JSON report,\n   representing decimal results as strings. Round the mean to two decimal\n   places with ROUND_HALF_UP.\n\nStop on a failed or missing quality report, empty CSV or invalid amount.\nKeep inputs unchanged. Use only the Python standard library. This skill\naccepts user-provided transaction CSVs and performs no currency conversion.\n",
+      "content_hash": "994aa873ba3c6c36e858d6477100e50dd866ab73d8f0bf793acc1db1db463de6",
+      "profile": {
+        "capability": {
+          "text": "Calculate transaction count, total and mean using Python's standard library.",
+          "evidence": [{"line": 3}]
+        },
+        "when_to_use": [{"text": "Unchanged CSV and passing report", "evidence": [{"line": 7}, {"line": 8}]}],
+        "scenarios": [
+          {
+            "name": "Review a transaction report",
+            "before": [{"text": "Unchanged CSV and passing report", "evidence": [{"line": 7}, {"line": 8}]}],
+            "after": [{"text": "Count, total and mean in JSON", "evidence": [{"line": 12}, {"line": 13}]}]
+          }
+        ],
+        "inputs": [{"text": "Unchanged CSV and passing report", "evidence": [{"line": 7}, {"line": 8}]}],
+        "outputs": [{"text": "Count, total and mean in JSON", "evidence": [{"line": 12}, {"line": 13}]}],
+        "constraints": [{"text": "Use only the Python standard library", "evidence": [{"line": 17}]}],
+        "tools": [{"text": "csv and decimal", "evidence": [{"line": 11}]}]
+      }
+    },
+    {
+      "skill_id": "csv-amount-summary-pandas",
+      "name": "csv-amount-summary-pandas",
+      "path": "./demo_analysis_skills/csv-amount-summary-pandas",
+      "source": "---\nname: csv-amount-summary-pandas\ndescription: Calculate transaction count, total and mean in a pandas workflow.\n---\n# Transaction amount summary with pandas\n\nInput: a UTF-8 CSV with an amount column and a passing quality-report.json\nfor that unchanged file. Amounts must be finite decimals in one currency.\n\n1. Read the report with json; confirm its CSV path and passed=true status.\n2. Load the CSV with pandas.read_csv(dtype=str, keep_default_na=False).\n3. Convert amounts to decimal.Decimal and calculate count, total and mean.\n   Return a JSON report with decimal results as strings; round the mean to\n   two decimal places with ROUND_HALF_UP.\n\nRequires pandas in addition to Python. Stop on a failed or missing quality\nreport, empty CSV or invalid amount. Keep inputs unchanged. This skill accepts\nuser-provided transaction CSVs and performs no currency conversion.\n",
+      "content_hash": "c05be2797b87d4a3d586d72da631e1fa0eaadcaaec0f83ae330dd205ce1f8ba0",
+      "profile": {
+        "capability": {
+          "text": "Calculate transaction count, total and mean in a pandas workflow.",
+          "evidence": [{"line": 3}]
+        },
+        "when_to_use": [{"text": "Unchanged CSV and passing report", "evidence": [{"line": 7}, {"line": 8}]}],
+        "scenarios": [
+          {
+            "name": "Review a transaction report",
+            "before": [{"text": "Unchanged CSV and passing report", "evidence": [{"line": 7}, {"line": 8}]}],
+            "after": [{"text": "Count, total and mean in JSON", "evidence": [{"line": 12}, {"line": 13}]}]
+          }
+        ],
+        "inputs": [{"text": "Unchanged CSV and passing report", "evidence": [{"line": 7}, {"line": 8}]}],
+        "outputs": [{"text": "Count, total and mean in JSON", "evidence": [{"line": 12}, {"line": 13}]}],
+        "constraints": [{"text": "Requires pandas", "evidence": [{"line": 16}]}],
+        "tools": [{"text": "pandas", "evidence": [{"line": 11}]}]
+      }
+    },
+    {
+      "skill_id": "pdf-table-to-csv",
+      "name": "pdf-table-to-csv",
+      "path": "./demo_analysis_skills/pdf-table-to-csv",
+      "source": "---\nname: pdf-table-to-csv\ndescription: Extract a transaction table from a text-based PDF into a UTF-8 CSV.\n---\n# PDF transaction table to CSV\n\nUse when a text-based PDF contains one transaction table with a header row and\nan amount column. All amounts must be decimal numbers in the same currency.\n\n1. Open the PDF with Python and pdfplumber. Extract the table, retaining the\n   column names, row order and cell values. Use empty strings for empty cells.\n2. Write transactions.csv with csv.writer, UTF-8 encoding and a header row.\n3. Return the CSV path for subsequent quality checks and amount calculations.\n\nPreserve the original PDF. Report ambiguous table boundaries or headers and\nstop rather than guessing. Scanned PDFs require OCR outside this skill.\nThis step preserves missing values and duplicate rows for later inspection;\nit does not validate, deduplicate or calculate transaction statistics.\n",
+      "content_hash": "706ead43264eff5d3e1456cc757b9f6b33feaeb83d5a1ec7240ab9b8731f2905",
+      "profile": {
+        "capability": {
+          "text": "Extract a transaction table from a text-based PDF into a UTF-8 CSV.",
+          "evidence": [{"line": 3}]
+        },
+        "when_to_use": [{"text": "Text-based PDF with a transaction table", "evidence": [{"line": 7}, {"line": 8}]}],
+        "scenarios": [
+          {
+            "name": "Review a transaction report",
+            "before": [{"text": "Text-based PDF with a transaction table", "evidence": [{"line": 7}, {"line": 8}]}],
+            "after": [{"text": "UTF-8 transactions.csv", "evidence": [{"line": 12}]}]
+          }
+        ],
+        "inputs": [{"text": "Text-based PDF with a transaction table", "evidence": [{"line": 7}, {"line": 8}]}],
+        "outputs": [{"text": "UTF-8 transactions.csv", "evidence": [{"line": 12}]}],
+        "constraints": [{"text": "Scanned PDFs need separate OCR", "evidence": [{"line": 16}]}],
+        "tools": [{"text": "pdfplumber", "evidence": [{"line": 10}]}]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "source": "csv-quality-checker",
+      "target": "csv-amount-summary",
+      "type": "compose_with",
+      "contexts": [
+        {
+          "scenario": "Summarize verified amounts",
+          "explanation": "The checker returns a quality report and the original CSV. The summary uses both to verify that the file passed.",
+          "conditions": ["The report must record passed=true for the same, unchanged CSV."],
+          "source_evidence": [{"line": 12}, {"line": 14}],
+          "target_evidence": [{"line": 7}, {"line": 10}]
+        }
+      ]
+    },
+    {
+      "source": "csv-quality-checker",
+      "target": "csv-amount-summary-pandas",
+      "type": "compose_with",
+      "contexts": [
+        {
+          "scenario": "Summarize verified amounts",
+          "explanation": "The checker returns a quality report and the original CSV. The summary uses both to verify that the file passed.",
+          "conditions": ["The report must record passed=true for the same, unchanged CSV."],
+          "source_evidence": [{"line": 12}, {"line": 14}],
+          "target_evidence": [{"line": 7}, {"line": 10}]
+        }
+      ]
+    },
+    {
+      "source": "pdf-table-to-csv",
+      "target": "csv-quality-checker",
+      "type": "compose_with",
+      "contexts": [
+        {
+          "scenario": "Review an extracted table",
+          "explanation": "The extractor preserves empty cells and duplicate rows for the checker to flag.",
+          "conditions": ["The PDF must contain a text table with an amount column."],
+          "source_evidence": [{"line": 12}, {"line": 17}],
+          "target_evidence": [{"line": 7}, {"line": 10}]
+        }
+      ]
+    },
+    {
+      "source": "csv-amount-summary",
+      "target": "csv-amount-summary-pandas",
+      "type": "similar_to",
+      "contexts": [
+        {
+          "scenario": "Choose a summary implementation",
+          "explanation": "Both compute the count, total and mean. Only one implementation uses pandas.",
+          "conditions": ["If the task allows only the standard library, use csv-amount-summary."],
+          "source_evidence": [{"line": 11}, {"line": 17}],
+          "target_evidence": [{"line": 11}, {"line": 16}]
+        }
+      ]
+    }
+  ]
+}

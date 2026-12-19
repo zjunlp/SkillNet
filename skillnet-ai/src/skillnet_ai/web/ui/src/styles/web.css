@@ -1,0 +1,365 @@
+html,
+body,
+#root {
+  height: 100%;
+  padding: 0;
+  margin: 0;
+}
+.skillnet-shell.web-client {
+  height: 100%;
+  overflow: auto;
+  container: skillnet-panel / inline-size;
+  --web-ink: #294a55;
+  --web-soft: #eef6f4;
+  --web-line: #dfe7eb;
+  --web-muted: #526874;
+  --web-teal: #08775f;
+  --web-bg: #fff;
+}
+body[data-skillnet-dark] .web-client {
+  --web-ink: #e3eef2;
+  --web-line: #3a4a53;
+  --web-soft: #20383a;
+  --web-muted: #b8c8d3;
+  --web-teal: #62d6b7;
+  --web-bg: #19242b;
+}
+.web-client .web-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.web-client .web-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--web-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  text-decoration: none;
+  padding: 7px 10px;
+  white-space: nowrap;
+  min-height: 36px;
+  font: 500 14px/1.4 var(--sn-ui-font, system-ui);
+  cursor: pointer;
+}
+.web-client .web-actions :is(a, button):hover,
+.web-client .dataset-actions button:not(.primary-button):hover {
+  background: var(--web-soft);
+  color: var(--web-teal);
+}
+.web-client .web-actions .lang {
+  margin-left: 2px;
+}
+.web-client .dataset-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.web-client .dataset-actions button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 40px;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.web-client .dataset-actions button:not(.primary-button) {
+  background: var(--web-bg);
+  color: var(--web-ink);
+  border: 1px solid var(--web-line);
+}
+.web-client .compact-workbench .dataset-bar {
+  padding: 14px 16px;
+}
+.web-client .onboarding .onboarding-intro {
+  max-width: 620px;
+}
+@media (max-width: 750px) {
+  .web-client .web-actions {
+    gap: 3px;
+  }
+  .web-client .web-actions :is(a, button) {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .web-client .web-actions a span {
+    display: none;
+  }
+  .web-client .brand img {
+    width: 110px;
+    height: auto;
+  }
+  .web-client .dataset-actions {
+    gap: 6px;
+  }
+}
+@media (max-width: 580px) {
+  .web-client .web-actions a:nth-child(2) {
+    display: none;
+  }
+  .web-client .dataset-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+  .web-client .dataset-actions button {
+    flex: 1;
+    justify-content: center;
+  }
+  .web-client .site-header-inner {
+    padding: 0 10px;
+  }
+  .web-client .brand img {
+    width: 94px;
+  }
+  .web-client .web-actions a {
+    font-size: 12px;
+  }
+  .web-client .web-actions .lang svg {
+    display: none;
+  }
+}
+
+.web-client .sn-page[hidden],
+.web-client input[hidden] {
+  display: none !important;
+}
+.web-client .sn-page {
+  width: 100%;
+  max-width: 1320px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 32px 30px 50px;
+}
+.web-client .sn-nav button {
+  cursor: pointer;
+}
+.web-client .web-head,
+.web-client .web-pref,
+.web-client .web-paging,
+.web-client .web-ideas {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.web-client .web-head h1 {
+  margin: 0;
+}
+.web-client .web-head button,
+.web-client .web-pref button,
+.web-client .web-start button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+}
+.web-client .web-caption,
+.web-client .web-pref span,
+.web-client .web-settings p {
+  color: var(--web-muted);
+  line-height: 1.75;
+  font-size: 14px;
+}
+.web-client .web-caption {
+  margin: 9px 0 24px;
+}
+.web-client .sn-discover-page > h1 {
+  margin-bottom: 0;
+}
+.web-client .web-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.web-client .web-split section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.web-client .web-split section > h2 {
+  font-size: 16px;
+  margin: 0 0 18px;
+}
+.web-client .web-split textarea {
+  width: 100%;
+  height: clamp(320px, 54vh, 755px);
+  font:
+    14px/1.7 'Cascadia Mono',
+    Consolas,
+    monospace;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.web-client .web-split textarea:focus {
+  outline: 2px solid var(--web-teal);
+}
+.web-client .web-valid,
+.web-client .web-alert {
+  font-size: 13px;
+  color: var(--web-teal);
+  margin-top: 10px;
+}
+.web-client .web-alert {
+  color: #bd462c;
+}
+body[data-skillnet-dark] .web-client .web-alert {
+  color: #ffab8e;
+}
+.web-client .sn-markdown-preview {
+  white-space: normal;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.web-client .sn-markdown-preview pre {
+  overflow: auto;
+}
+.web-client .web-ideas,
+.web-client .web-paging {
+  justify-content: start;
+  margin-top: 22px;
+  font-size: 14px;
+  color: var(--web-muted);
+}
+.web-client .web-paging > span:first-child {
+  margin-right: auto;
+}
+.web-client .sn-catalog-meta {
+  margin-top: auto;
+}
+.web-client .sn-catalog-meta svg {
+  flex-shrink: 0;
+}
+.web-client .sn-catalog-card-heading > span {
+  color: var(--web-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.web-client .sn-page.web-settings {
+  max-width: 910px;
+}
+.web-client .web-pref {
+  padding: 10px 0 20px;
+}
+.web-client .web-pref h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.web-client .web-pref + .web-pref {
+  border-top: 1px solid var(--web-line);
+  padding: 20px 0 8px;
+}
+.web-client .web-settings .web-actions {
+  gap: 22px;
+}
+.web-client .web-settings .web-actions a {
+  padding: 0;
+  color: var(--web-teal);
+}
+.web-client .web-start {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.web-client .web-start .web-alt {
+  border: 1px solid var(--web-line);
+  color: var(--web-ink);
+  background: var(--web-bg);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+@media (max-width: 800px) {
+  .web-client .sn-page {
+    padding: 22px 16px;
+  }
+  .web-client .web-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .web-client .sn-page .web-head h1 {
+    font-size: 22px;
+  }
+  .web-client .web-split .sn-card {
+    padding: 15px;
+  }
+  .web-client .web-ideas,
+  .web-client .web-paging {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .web-client .web-paging > span:first-child {
+    width: 100%;
+  }
+}
+@media (max-width: 560px) {
+  .web-client .site-header-inner {
+    gap: 4px;
+    padding: 0 10px;
+  }
+  .web-client .site-header-inner .sn-nav {
+    gap: 1px;
+  }
+  .web-client .site-header-inner .sn-nav button {
+    padding: 8px 7px;
+    font-size: 13px;
+  }
+  .web-client .site-header-inner .brand img {
+    width: 83px;
+  }
+  .web-client .collection-control .sn-select {
+    min-width: 0;
+    width: 150px;
+  }
+  .web-client .web-start {
+    gap: 8px;
+  }
+  .web-client .sn-search-row {
+    flex-wrap: wrap;
+  }
+  .web-client .sn-search-row .sn-search-input {
+    min-width: 125px;
+  }
+  .web-client .dataset-actions button {
+    font-size: 13px;
+    padding: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .web-client .site-header-inner .sn-nav button {
+    font-size: 12px;
+    padding: 8px 4px;
+  }
+  .web-client .site-header-inner .brand img {
+    width: 70px;
+  }
+}
+.web-client .web-empty-graph {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-direction: column;
+  max-width: min(420px, 90%);
+  line-height: 1.65;
+}
+.web-client .web-empty-graph code {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 13px;
+  text-align: left;
+  color: var(--web-ink);
+  background: var(--web-soft);
+  padding: 12px 14px;
+  border-radius: 8px;
+  user-select: all;
+}

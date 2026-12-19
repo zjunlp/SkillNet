@@ -426,7 +426,7 @@ class DshExplorer:
                 seconds = deadline - time.monotonic()
                 if seconds <= 0:
                     raise TimeoutError(f"DSH Explorer exceeded {options.timeout:g} seconds.")
-                return seconds
+                return min(options.timeout, seconds)
 
             def expire() -> None:
                 expired.set()
