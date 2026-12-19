@@ -1,0 +1,924 @@
+{
+  "schema_version": 1,
+  "embedding_model": "hand-authored-example",
+  "embedding_base_url": "",
+  "skills": [
+    {
+      "skill_id": "draft-outline",
+      "name": "draft-outline",
+      "path": "./Workspace/draft-outline",
+      "source": "---\nname: draft-outline\ndescription: Organize notes into an outline for a specific audience.\n---\n# draft-outline\n\nInput: Source notes and intended audience\nOutput: An outline with supporting evidence for each section\nPreserve the original material.\n",
+      "content_hash": "c5ad2e86c69e0429f238811a4a04cab1925621fd2572d30165a1ac324ef66bc6",
+      "profile": {
+        "capability": {
+          "text": "Organize notes into an outline for a specific audience.",
+          "evidence": [
+            {
+              "line": 3
+            }
+          ]
+        },
+        "when_to_use": [
+          {
+            "text": "Source notes and intended audience",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "scenarios": [
+          {
+            "name": "Organize notes into an outline for a specific audience",
+            "before": [
+              {
+                "text": "Source notes and intended audience",
+                "evidence": [
+                  {
+                    "line": 7
+                  }
+                ]
+              }
+            ],
+            "after": [
+              {
+                "text": "An outline with supporting evidence for each section",
+                "evidence": [
+                  {
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "text": "Source notes and intended audience",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "text": "An outline with supporting evidence for each section",
+            "evidence": [
+              {
+                "line": 8
+              }
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "text": "Preserve the original material.",
+            "evidence": [
+              {
+                "line": 9
+              }
+            ]
+          }
+        ],
+        "tools": []
+      }
+    },
+    {
+      "skill_id": "paper-summary",
+      "name": "paper-summary",
+      "path": "./Workspace/paper-summary",
+      "source": "---\nname: paper-summary\ndescription: Summarize a paper and its main findings.\n---\n# paper-summary\n\nInput: A research paper\nOutput: Source notes with key findings and limitations\nPreserve the original material.\n",
+      "content_hash": "0b169ca11a6cebc323db80c4c89a821c8e929a5776775909d9786e729bd839e4",
+      "profile": {
+        "capability": {
+          "text": "Summarize a paper and its main findings.",
+          "evidence": [
+            {
+              "line": 3
+            }
+          ]
+        },
+        "when_to_use": [
+          {
+            "text": "A research paper",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "scenarios": [
+          {
+            "name": "Summarize a paper and its main findings",
+            "before": [
+              {
+                "text": "A research paper",
+                "evidence": [
+                  {
+                    "line": 7
+                  }
+                ]
+              }
+            ],
+            "after": [
+              {
+                "text": "Source notes with key findings and limitations",
+                "evidence": [
+                  {
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "text": "A research paper",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Source notes with key findings and limitations",
+            "evidence": [
+              {
+                "line": 8
+              }
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "text": "Preserve the original material.",
+            "evidence": [
+              {
+                "line": 9
+              }
+            ]
+          }
+        ],
+        "tools": []
+      }
+    },
+    {
+      "skill_id": "source-search",
+      "name": "source-search",
+      "path": "./Workspace/source-search",
+      "source": "---\nname: source-search\ndescription: Find relevant sources for a research question.\n---\n# source-search\n\nInput: A research question\nOutput: Source notes with titles, links and excerpts\nPreserve the original material.\n",
+      "content_hash": "345c0526b51210b3f9e27f71c46f96b7cb587f2885a30c83f8da24ed355dcf86",
+      "profile": {
+        "capability": {
+          "text": "Find relevant sources for a research question.",
+          "evidence": [
+            {
+              "line": 3
+            }
+          ]
+        },
+        "when_to_use": [
+          {
+            "text": "A research question",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "scenarios": [
+          {
+            "name": "Find relevant sources for a research question",
+            "before": [
+              {
+                "text": "A research question",
+                "evidence": [
+                  {
+                    "line": 7
+                  }
+                ]
+              }
+            ],
+            "after": [
+              {
+                "text": "Source notes with titles, links and excerpts",
+                "evidence": [
+                  {
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "text": "A research question",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Source notes with titles, links and excerpts",
+            "evidence": [
+              {
+                "line": 8
+              }
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "text": "Preserve the original material.",
+            "evidence": [
+              {
+                "line": 9
+              }
+            ]
+          }
+        ],
+        "tools": []
+      }
+    },
+    {
+      "skill_id": "write-article",
+      "name": "write-article",
+      "path": "./Workspace/write-article",
+      "source": "---\nname: write-article\ndescription: Draft an article from an outline.\n---\n# write-article\n\nInput: An outline with supporting evidence\nOutput: An article with references\nPreserve the original material.\n",
+      "content_hash": "7963666e446e638d447204feb719d4d51e92e4de9a0bafb8544f84a92f1d3526",
+      "profile": {
+        "capability": {
+          "text": "Draft an article from an outline.",
+          "evidence": [
+            {
+              "line": 3
+            }
+          ]
+        },
+        "when_to_use": [
+          {
+            "text": "An outline with supporting evidence",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "scenarios": [
+          {
+            "name": "Draft an article from an outline",
+            "before": [
+              {
+                "text": "An outline with supporting evidence",
+                "evidence": [
+                  {
+                    "line": 7
+                  }
+                ]
+              }
+            ],
+            "after": [
+              {
+                "text": "An article with references",
+                "evidence": [
+                  {
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "text": "An outline with supporting evidence",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "text": "An article with references",
+            "evidence": [
+              {
+                "line": 8
+              }
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "text": "Preserve the original material.",
+            "evidence": [
+              {
+                "line": 9
+              }
+            ]
+          }
+        ],
+        "tools": []
+      }
+    },
+    {
+      "skill_id": "build-slides",
+      "name": "build-slides",
+      "path": "./Workspace/build-slides",
+      "source": "---\nname: build-slides\ndescription: Turn an outline into presentation slides.\n---\n# build-slides\n\nInput: A presentation outline\nOutput: Slides with speaker notes\nPreserve the original material.\n",
+      "content_hash": "024c33ab228fc4c17782606a8fc32a9e6f66bcb410119c63efb0d12e4b336300",
+      "profile": {
+        "capability": {
+          "text": "Turn an outline into presentation slides.",
+          "evidence": [
+            {
+              "line": 3
+            }
+          ]
+        },
+        "when_to_use": [
+          {
+            "text": "A presentation outline",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "scenarios": [
+          {
+            "name": "Turn an outline into presentation slides",
+            "before": [
+              {
+                "text": "A presentation outline",
+                "evidence": [
+                  {
+                    "line": 7
+                  }
+                ]
+              }
+            ],
+            "after": [
+              {
+                "text": "Slides with speaker notes",
+                "evidence": [
+                  {
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "text": "A presentation outline",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Slides with speaker notes",
+            "evidence": [
+              {
+                "line": 8
+              }
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "text": "Preserve the original material.",
+            "evidence": [
+              {
+                "line": 9
+              }
+            ]
+          }
+        ],
+        "tools": []
+      }
+    },
+    {
+      "skill_id": "talk-outline",
+      "name": "talk-outline",
+      "path": "./Workspace/talk-outline",
+      "source": "---\nname: talk-outline\ndescription: Plan a talk around an audience and a time limit.\n---\n# talk-outline\n\nInput: Source notes, intended audience and time limit\nOutput: A timed presentation outline\nPreserve the original material.\n",
+      "content_hash": "c05e4855c1f9dc966da3d1f31d51b9000861b751cfbf080c1476ae552bd628db",
+      "profile": {
+        "capability": {
+          "text": "Plan a talk around an audience and a time limit.",
+          "evidence": [
+            {
+              "line": 3
+            }
+          ]
+        },
+        "when_to_use": [
+          {
+            "text": "Source notes, intended audience and time limit",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "scenarios": [
+          {
+            "name": "Plan a talk around an audience and a time limit",
+            "before": [
+              {
+                "text": "Source notes, intended audience and time limit",
+                "evidence": [
+                  {
+                    "line": 7
+                  }
+                ]
+              }
+            ],
+            "after": [
+              {
+                "text": "A timed presentation outline",
+                "evidence": [
+                  {
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "text": "Source notes, intended audience and time limit",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "text": "A timed presentation outline",
+            "evidence": [
+              {
+                "line": 8
+              }
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "text": "Preserve the original material.",
+            "evidence": [
+              {
+                "line": 9
+              }
+            ]
+          }
+        ],
+        "tools": []
+      }
+    },
+    {
+      "skill_id": "code-review",
+      "name": "code-review",
+      "path": "./Workspace/code-review",
+      "source": "---\nname: code-review\ndescription: Review code changes and identify risks.\n---\n# code-review\n\nInput: A patch and its context\nOutput: A list of risks with file references\nPreserve the original material.\n",
+      "content_hash": "a15ee8fcc76fa703273389592952fd38e3010e42248a8bf4386a33efeec1b696",
+      "profile": {
+        "capability": {
+          "text": "Review code changes and identify risks.",
+          "evidence": [
+            {
+              "line": 3
+            }
+          ]
+        },
+        "when_to_use": [
+          {
+            "text": "A patch and its context",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "scenarios": [
+          {
+            "name": "Review code changes and identify risks",
+            "before": [
+              {
+                "text": "A patch and its context",
+                "evidence": [
+                  {
+                    "line": 7
+                  }
+                ]
+              }
+            ],
+            "after": [
+              {
+                "text": "A list of risks with file references",
+                "evidence": [
+                  {
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "text": "A patch and its context",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "text": "A list of risks with file references",
+            "evidence": [
+              {
+                "line": 8
+              }
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "text": "Preserve the original material.",
+            "evidence": [
+              {
+                "line": 9
+              }
+            ]
+          }
+        ],
+        "tools": []
+      }
+    },
+    {
+      "skill_id": "test-planning",
+      "name": "test-planning",
+      "path": "./Workspace/test-planning",
+      "source": "---\nname: test-planning\ndescription: Identify test cases for changes to an application.\n---\n# test-planning\n\nInput: A list of risks and affected files\nOutput: A test plan with expected outcomes\nPreserve the original material.\n",
+      "content_hash": "0ae2baba0c5db5c4843d013c59ca88042fe156cc7d040037c3b57f2d593e2d3a",
+      "profile": {
+        "capability": {
+          "text": "Identify test cases for changes to an application.",
+          "evidence": [
+            {
+              "line": 3
+            }
+          ]
+        },
+        "when_to_use": [
+          {
+            "text": "A list of risks and affected files",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "scenarios": [
+          {
+            "name": "Identify test cases for changes to an application",
+            "before": [
+              {
+                "text": "A list of risks and affected files",
+                "evidence": [
+                  {
+                    "line": 7
+                  }
+                ]
+              }
+            ],
+            "after": [
+              {
+                "text": "A test plan with expected outcomes",
+                "evidence": [
+                  {
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "text": "A list of risks and affected files",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "text": "A test plan with expected outcomes",
+            "evidence": [
+              {
+                "line": 8
+              }
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "text": "Preserve the original material.",
+            "evidence": [
+              {
+                "line": 9
+              }
+            ]
+          }
+        ],
+        "tools": []
+      }
+    },
+    {
+      "skill_id": "release-notes",
+      "name": "release-notes",
+      "path": "./Workspace/release-notes",
+      "source": "---\nname: release-notes\ndescription: Write a changelog for a software release.\n---\n# release-notes\n\nInput: A list of merged changes\nOutput: Release notes grouped by change type\nPreserve the original material.\n",
+      "content_hash": "97a055ab44b1f424f95a5895064b8a6db3ed34ba87c748d8ff46ad390cf9ceff",
+      "profile": {
+        "capability": {
+          "text": "Write a changelog for a software release.",
+          "evidence": [
+            {
+              "line": 3
+            }
+          ]
+        },
+        "when_to_use": [
+          {
+            "text": "A list of merged changes",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "scenarios": [
+          {
+            "name": "Write a changelog for a software release",
+            "before": [
+              {
+                "text": "A list of merged changes",
+                "evidence": [
+                  {
+                    "line": 7
+                  }
+                ]
+              }
+            ],
+            "after": [
+              {
+                "text": "Release notes grouped by change type",
+                "evidence": [
+                  {
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "text": "A list of merged changes",
+            "evidence": [
+              {
+                "line": 7
+              }
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Release notes grouped by change type",
+            "evidence": [
+              {
+                "line": 8
+              }
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "text": "Preserve the original material.",
+            "evidence": [
+              {
+                "line": 9
+              }
+            ]
+          }
+        ],
+        "tools": []
+      }
+    }
+  ],
+  "relations": [
+    {
+      "source": "draft-outline",
+      "target": "write-article",
+      "type": "compose_with",
+      "contexts": [
+        {
+          "scenario": "Draft an article",
+          "explanation": "The outline gives the writer a structure and evidence for each section.",
+          "conditions": [
+            "Include the source of each claim."
+          ],
+          "source_evidence": [
+            {
+              "line": 8
+            }
+          ],
+          "target_evidence": [
+            {
+              "line": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "draft-outline",
+      "target": "build-slides",
+      "type": "compose_with",
+      "contexts": [
+        {
+          "scenario": "Build a presentation",
+          "explanation": "The slide builder turns each section into a slide.",
+          "conditions": [
+            "Use an outline intended for a presentation."
+          ],
+          "source_evidence": [
+            {
+              "line": 8
+            }
+          ],
+          "target_evidence": [
+            {
+              "line": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "paper-summary",
+      "target": "draft-outline",
+      "type": "compose_with",
+      "contexts": [
+        {
+          "scenario": "Explain a paper",
+          "explanation": "Findings and limitations become notes for the outline.",
+          "conditions": [
+            "Specify the audience."
+          ],
+          "source_evidence": [
+            {
+              "line": 8
+            }
+          ],
+          "target_evidence": [
+            {
+              "line": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "source-search",
+      "target": "draft-outline",
+      "type": "compose_with",
+      "contexts": [
+        {
+          "scenario": "Develop an argument",
+          "explanation": "The excerpts provide supporting evidence for the outline.",
+          "conditions": [
+            "Specify the audience."
+          ],
+          "source_evidence": [
+            {
+              "line": 8
+            }
+          ],
+          "target_evidence": [
+            {
+              "line": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "draft-outline",
+      "target": "talk-outline",
+      "type": "similar_to",
+      "contexts": [
+        {
+          "scenario": "Plan a talk",
+          "explanation": "Both skills organize notes. The talk outline also sets a time budget.",
+          "conditions": [
+            "Choose the timed outline for a talk with a strict duration."
+          ],
+          "source_evidence": [
+            {
+              "line": 8
+            }
+          ],
+          "target_evidence": [
+            {
+              "line": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "talk-outline",
+      "target": "build-slides",
+      "type": "compose_with",
+      "contexts": [
+        {
+          "scenario": "Prepare slides",
+          "explanation": "The timed outline sets the order of the slides.",
+          "conditions": [
+            "Confirm the length of the talk."
+          ],
+          "source_evidence": [
+            {
+              "line": 8
+            }
+          ],
+          "target_evidence": [
+            {
+              "line": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "code-review",
+      "target": "test-planning",
+      "type": "compose_with",
+      "contexts": [
+        {
+          "scenario": "Test a patch",
+          "explanation": "The reviewer identifies files and risks to cover in tests.",
+          "conditions": [
+            "Confirm which risks apply."
+          ],
+          "source_evidence": [
+            {
+              "line": 8
+            }
+          ],
+          "target_evidence": [
+            {
+              "line": 7
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

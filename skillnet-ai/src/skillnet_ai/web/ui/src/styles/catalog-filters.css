@@ -1,0 +1,36 @@
+/* Discover progressive disclosure: secondary filter toggle & drawer */
+.skillnet-shell .dsh-discover-page button.dsh-filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--sn-dialog-border);
+  border-radius: 7px;
+  background: var(--sn-dialog-surface);
+  color: var(--sn-dialog-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+}
+.skillnet-shell .dsh-discover-page button.dsh-filter-toggle:hover,
+.skillnet-shell .dsh-discover-page button.dsh-filter-toggle[aria-expanded='true'] {
+  border-color: color-mix(in srgb, var(--sn-positive) 40%, var(--sn-dialog-border));
+  background: var(--sn-positive-bg);
+  color: var(--sn-positive);
+}
+.skillnet-shell .dsh-discover-page .dsh-filters-advanced {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  gap: 10px 18px;
+  padding: 8px 14px;
+  border: 1px solid var(--sn-dialog-border);
+  border-radius: 10px;
+  background: var(--sn-dialog-muted);
+}

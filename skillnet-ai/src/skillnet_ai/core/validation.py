@@ -32,7 +32,7 @@ def validate_skill(skill_dir) -> dict:
     root = Path(os.path.abspath(Path(skill_dir).expanduser()))
     errors, warnings = [], []
     try:
-        content = (root / "SKILL.md").read_text(encoding="utf-8")
+        content = (root / "SKILL.md").read_text(encoding="utf-8-sig")
         metadata = parse_frontmatter(content)
     except (OSError, UnicodeError, ValueError) as exc:
         return {"valid": False, "errors": [str(exc)], "warnings": []}

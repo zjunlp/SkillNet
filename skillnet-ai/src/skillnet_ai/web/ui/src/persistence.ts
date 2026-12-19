@@ -6,6 +6,7 @@ const viewKey = 'skillnet-workbench-view-v1'
 export interface SavedView {
   collection: string
   sourceId: string
+  analysisRevision?: string | null
   selectedSkillId: string
 }
 export interface SavedImport {
@@ -95,7 +96,7 @@ export function clearImport(id: string): Promise<void> {
     return () => undefined
   })
 }
-export function loadLocalLibraries(): Promise<LocalLibrary[]> {
+export function loadLocalLibraries(_signal?: AbortSignal): Promise<LocalLibrary[]> {
   return transaction('libraries', 'readonly', (store) => {
     const request = store.getAll()
     return () =>

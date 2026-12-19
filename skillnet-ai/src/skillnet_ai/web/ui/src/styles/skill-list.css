@@ -1,0 +1,51 @@
+/* Skill list panel header with inline Batch Evaluate action */
+.skillnet-shell .skill-panel .panel-title.skill-panel-title {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.skillnet-shell .skill-panel .panel-title.skill-panel-title > .count-pill {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  height: auto;
+  margin-top: 1px;
+  color: var(--sn-dialog-secondary);
+  font-size: 15.5px;
+  font-weight: 550;
+  line-height: 1;
+  opacity: 0.82;
+}
+.skillnet-shell .skill-panel button.dsh-list-batch-action {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sn-dialog-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    background-color 130ms ease,
+    border-color 130ms ease,
+    color 130ms ease;
+}
+.skillnet-shell .skill-panel button.dsh-list-batch-action:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--sn-positive) 35%, var(--sn-dialog-border));
+  background: var(--sn-positive-bg);
+  color: var(--sn-positive);
+}
+.skillnet-shell .skill-panel button.dsh-list-batch-action:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

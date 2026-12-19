@@ -1,0 +1,234 @@
+.web-client .sn-review {
+  width: min(580px, 94vw);
+  max-height: 90dvh;
+  overflow: hidden;
+  margin: auto;
+  padding: 0;
+  color: var(--web-ink);
+  background: var(--web-bg);
+  border: 1px solid var(--web-line);
+  border-radius: 15px;
+  box-shadow: 0 24px 84px #06182238;
+  text-align: left;
+}
+.web-client .sn-review[open] {
+  display: flex;
+  flex-direction: column;
+}
+.sn-review::backdrop {
+  background: #0b213b65;
+}
+.web-client .sn-review-title,
+.web-client .sn-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--web-line);
+}
+.web-client .sn-review-title h2 {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.4;
+  margin: 0;
+  color: var(--web-ink);
+}
+.web-client .sn-toolbar {
+  border-bottom: 0;
+  border-top: 1px solid var(--web-line);
+  justify-content: flex-end;
+}
+.web-client .sn-review-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 18px 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.web-client .sn-location,
+.web-client .sn-config pre,
+.web-client .sn-review-body pre {
+  white-space: pre-wrap;
+  font:
+    13px/1.55 ui-monospace,
+    monospace;
+  border: 1px solid var(--web-line);
+  padding: 12px;
+  background: var(--web-soft);
+  border-radius: 8px;
+  color: var(--web-ink);
+  margin: 0 0 12px;
+}
+.web-client .sn-review-body textarea {
+  resize: vertical;
+  display: block;
+  width: 100%;
+  border: 1px solid var(--web-line);
+  background: var(--web-bg);
+  color: var(--web-ink);
+  border-radius: 8px;
+  font: inherit;
+  padding: 10px;
+}
+.web-client .sn-review-body p {
+  margin: 8px 0;
+}
+.web-client .sn-review-body svg {
+  vertical-align: middle;
+}
+.web-client .sn-review-body [role='status'],
+.web-client .sn-review-body a {
+  color: var(--web-teal);
+}
+.web-client .sn-review-body [role='alert'] {
+  color: #b13d30;
+}
+body[data-ds-dark-theme] .web-client .sn-review-body [role='alert'] {
+  color: #ffaca5;
+}
+.web-client .sn-review-body section + section {
+  margin-top: 12px;
+  border-top: 1px solid var(--web-line);
+  padding-top: 12px;
+}
+.web-client .sn-review button,
+.web-client .sn-config button,
+.web-client .sn-preview {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid var(--web-line);
+  background: var(--web-bg);
+  color: var(--web-ink);
+  padding: 7px 12px;
+}
+.web-client .sn-review button:hover,
+.web-client .sn-config button:hover,
+.web-client .sn-preview:hover {
+  border-color: var(--web-teal);
+  color: var(--web-teal);
+}
+.web-client .sn-preview {
+  color: var(--web-teal);
+  white-space: nowrap;
+  padding: 5px 9px;
+  min-height: 30px;
+}
+.web-client button.sn-run,
+.web-client button.sn-run:hover {
+  background: #08775f;
+  color: #fff;
+  border-color: #08775f;
+}
+.web-client .sn-review button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.web-client .sn-confirm {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  cursor: pointer;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.web-client .sn-confirm input {
+  accent-color: #078b6b;
+  align-self: flex-start;
+  flex: none;
+  margin-top: 4px;
+  width: 16px;
+  height: 16px;
+}
+.web-client .sn-search-permission {
+  color: var(--web-muted);
+  margin: 10px 0 16px;
+}
+.web-client .sn-config ul {
+  padding: 0;
+  list-style: none;
+}
+.web-client .sn-config li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 9px 0;
+  color: var(--web-ink);
+}
+.web-client .sn-config li span {
+  color: var(--web-muted);
+}
+.web-client .sn-config pre {
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .web-client .dataset-actions {
+    width: 100%;
+    margin: 4px 0;
+    gap: 6px;
+  }
+  .web-client .dataset-actions button {
+    flex: 1 1 auto;
+    font-size: 13px;
+    padding: 6px;
+  }
+  .web-client .dsh-catalog-meta {
+    flex-wrap: wrap;
+  }
+  .web-client .web-author .dsh-row {
+    flex-wrap: wrap;
+  }
+  .web-client .sn-review-body {
+    padding: 14px;
+  }
+}
+
+.skillnet-shell .sn-zoom {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  gap: 1px;
+  border: 1px solid var(--sn-dialog-border, #e1e8ec);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--sn-surface, #fff);
+}
+.skillnet-shell .sn-zoom button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  color: var(--sn-text, #18344a);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.skillnet-shell .sn-zoom button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.skillnet-shell .sn-zoom button:hover {
+  background: var(--sn-hover, #f2f8f7);
+}
+
+@media (max-width: 610px) {
+  .skillnet-shell .sn-zoom {
+    position: static;
+    order: -1;
+    align-self: flex-end;
+    margin: 4px 0;
+  }
+}

@@ -1,11 +1,11 @@
 """Download GitHub files completely before publishing a local installation."""
+import hashlib
 import logging
 import shutil
 import tempfile
 import time
 import uuid
 from pathlib import Path, PurePosixPath, PureWindowsPath
-from typing import Optional
 from urllib.parse import quote, unquote, urlencode, urlsplit
 
 import requests
@@ -33,11 +33,14 @@ def _safe_relative(path: str) -> PurePosixPath:
 
 
 class SkillDownloader:
-    def __init__(self, api_token: Optional[str] = None, mirror_url: Optional[str] = None,
-                 timeout: int = 15, max_retries: int = 3):
+    def __init__(self, api_token: str | None = None, mirror_url: str | None = None,
+                 timeout: int = 15, max_retries: int = 3, *,
+                 max_entries: int | None = None, max_bytes: int | None = None):
         settings = resolve_settings(github_token=api_token, github_mirror=mirror_url)
         self.api_token, self.mirror_url = settings.github_token, settings.github_mirror
         self.timeout, self.max_retries = timeout, max_retries
+        self.max_entries, self.max_bytes = max_entries, max_bytes
+        self._entries = self._size = 0
         self.session = requests.Session()
         self.session.headers.update({"Accept": "application/vnd.github+json"})
 
@@ -47,9 +50,11 @@ class SkillDownloader:
         parent = Path(target_dir).expanduser().resolve()
         final = parent / folder_name
         self._check_destination(final, overwrite)
+        self._entries = self._size = 0
         files = self._get_file_tree(owner, repo, ref, dir_path)
         if not files:
             raise ValueError("No downloadable files found at the GitHub path.")
+        self._size = 0
         parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".skillnet-download-", dir=parent) as temporary:
             staging = Path(temporary)
@@ -143,17 +148,21 @@ class SkillDownloader:
         for attempt in range(max(1, attempts)):
             try:
                 response = self.session.get(url, headers=headers, timeout=timeout or self.timeout,
-                                            allow_redirects=False)
+                                            allow_redirects=False,
+                                            **({"stream": True} if self.max_bytes is not None
+                                               and urlsplit(url).hostname == "raw.githubusercontent.com" else {}))
                 if response.status_code not in {429, 500, 502, 503, 504} or attempt + 1 >= attempts:
                     return response
-            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+                response.close()
+            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError,
+                    requests.exceptions.ChunkedEncodingError):
                 if attempt + 1 >= attempts:
                     return None
             if attempt + 1 < attempts:
                 time.sleep(min(base_delay * 2 ** attempt, 8))
         return None
 
-    def _build_mirror_url(self, original_url: str) -> Optional[str]:
+    def _build_mirror_url(self, original_url: str) -> str | None:
         # Authenticated requests may involve private content; never mirror them.
         if self.api_token or not self.mirror_url or urlsplit(original_url).hostname != "raw.githubusercontent.com":
             return None
@@ -179,10 +188,17 @@ class SkillDownloader:
             raise ValueError("GitHub directory listing reached its 1000-entry limit; complete download cannot be verified.")
         files = []
         for item in contents:
+            self._entries += 1
+            if self.max_entries is not None and self._entries > self.max_entries:
+                raise ValueError("Too many entries in GitHub package.")
             path = item.get("path", "")
             self._relative_file(path, dir_path)
             if item.get("type") == "file":
-                files.append({"path": path, "download_url": item.get("download_url")})
+                if self.max_bytes is not None:
+                    self._size += item.get("size", 0)
+                    if self._size > self.max_bytes:
+                        raise ValueError("GitHub package exceeds the download limit.")
+                files.append({"path": path, "download_url": item.get("download_url"), "sha": item.get("sha")})
             elif item.get("type") == "dir":
                 if path == dir_path:
                     raise ValueError("GitHub returned a recursive directory entry.")
@@ -199,6 +215,7 @@ class SkillDownloader:
             f"{quote(ref, safe='')}/{quote(file_info['path'], safe='/')}")
         if urlsplit(raw_url).scheme != "https" or urlsplit(raw_url).netloc != "raw.githubusercontent.com":
             raise ValueError("GitHub returned an unexpected content host.")
+        mirrored = False
         if self.api_token:
             response = self._request_with_retry(
                 self._contents_url(owner, repo, ref, file_info["path"]), raw=True)
@@ -206,9 +223,35 @@ class SkillDownloader:
             response = self._request_with_retry(raw_url)
             mirror = self._build_mirror_url(raw_url)
             if (response is None or response.status_code != 200) and mirror:
+                if response is not None:
+                    response.close()
                 response = self._request_with_retry(mirror)
+                mirrored = True
         if response is None or response.status_code != 200:
+            if response is not None:
+                response.close()
             return False
+        with response:
+            if self.max_bytes is None:
+                content = response.content
+            else:
+                body = bytearray()
+                for chunk in response.iter_content(65536):
+                    self._size += len(chunk)
+                    if self._size > self.max_bytes:
+                        raise ValueError("GitHub package exceeds the download limit.")
+                    body.extend(chunk)
+                content = bytes(body)
+            if mirrored and file_info.get("sha"):
+                digest = hashlib.sha1(f"blob {len(content)}\0".encode() + content, usedforsecurity=False)
+                if digest.hexdigest() != file_info["sha"]:
+                    raise ValueError("The mirror returned content that does not match the GitHub file.")
+            elif mirrored and relative.suffix.lower() not in {".htm", ".html", ".xhtml"}:
+                mime = response.headers.get("content-type", "").split(";")[0].strip().lower()
+                if mime in {"text/html", "application/xhtml+xml"} or content[:512].lstrip().lower().startswith(
+                    (b"<!doctype html", b"<html")
+                ):
+                    raise ValueError("The mirror returned a web page instead of the GitHub file.")
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes(response.content)
+        destination.write_bytes(content)
         return True

@@ -1,0 +1,264 @@
+/* Conversation draft dialog inline session picker */
+.skillnet-shell .dsh-destination-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.skillnet-shell .dsh-destination-header > span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sn-dialog-secondary);
+}
+.skillnet-shell .dsh-use-dialog button.dsh-destination-refresh {
+  min-height: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sn-dialog-secondary);
+  font-size: 12px;
+  box-shadow: none;
+}
+.skillnet-shell .dsh-use-dialog button.dsh-destination-refresh:hover:not(:disabled) {
+  background: var(--sn-dialog-muted);
+  color: var(--sn-dialog-text);
+}
+.skillnet-shell .dsh-session-list {
+  display: grid;
+  gap: 6px;
+  max-height: 210px;
+  overflow: auto;
+}
+.skillnet-shell .dsh-use-dialog button.dsh-session-option {
+  width: 100%;
+  min-height: 40px;
+  height: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--sn-dialog-border);
+  border-radius: 8px;
+  background: var(--sn-dialog-surface);
+  justify-content: space-between;
+  gap: 10px;
+  text-align: start;
+  font-size: 13.5px;
+  color: var(--sn-dialog-text);
+  box-shadow: none;
+}
+.skillnet-shell .dsh-use-dialog button.dsh-session-option:hover:not(:disabled) {
+  background: var(--sn-dialog-muted);
+}
+.skillnet-shell .dsh-use-dialog button.dsh-session-option[aria-checked='true'] {
+  border-color: var(--sn-positive);
+  background: var(--sn-positive-bg);
+  color: var(--sn-positive);
+  font-weight: 550;
+}
+.skillnet-shell .dsh-session-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skillnet-shell .dsh-destination-empty {
+  padding: 12px 14px;
+  border: 1px dashed var(--sn-dialog-border);
+  border-radius: 8px;
+  background: var(--sn-dialog-muted);
+  font-size: 13px;
+  color: var(--sn-dialog-secondary);
+}
+
+/* Graph build error card polish */
+.skillnet-shell .dsh-use-dialog .dsh-graph-error {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 0;
+  border: 1px solid var(--sn-danger-border);
+  border-radius: 9px;
+  border-inline-start: 1px solid var(--sn-danger-border);
+  background: var(--sn-danger-bg);
+}
+.skillnet-shell .dsh-use-dialog .dsh-graph-error > .dsh-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.skillnet-shell .dsh-use-dialog .dsh-graph-error > .dsh-row > svg {
+  flex: none;
+  color: var(--sn-danger);
+}
+.skillnet-shell .dsh-use-dialog .dsh-graph-error > .dsh-row > strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sn-danger);
+}
+.skillnet-shell .dsh-use-dialog .dsh-graph-error > .dsh-row > button {
+  margin-inline-start: auto;
+  min-height: 26px;
+  height: 26px;
+  padding: 0 8px;
+  gap: 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sn-dialog-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: none;
+}
+.skillnet-shell .dsh-use-dialog .dsh-graph-error > .dsh-row > button:hover {
+  background: var(--sn-dialog-surface);
+  color: var(--sn-dialog-text);
+}
+.skillnet-shell .dsh-use-dialog .dsh-graph-error pre {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--sn-danger-border) 65%, transparent);
+  border-radius: 7px;
+  background: var(--sn-dialog-surface);
+  color: var(--sn-dialog-text);
+  font-family: var(
+    --sn-ui-font,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Microsoft YaHei UI',
+    sans-serif
+  );
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* Evaluation report unified with detail panel surface */
+.skillnet-shell .dsh-evaluation-report {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.skillnet-shell .dsh-evaluation-stale {
+  margin: 0;
+  font-size: 12px;
+  color: var(--sn-dialog-secondary);
+}
+.skillnet-shell .dsh-evaluation-report section {
+  padding: 12px 14px;
+  border: 1px solid var(--sn-dialog-border);
+  border-radius: 9px;
+  background: var(--sn-dialog-surface);
+}
+.skillnet-shell .dsh-evaluation-report section h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sn-dialog-text);
+}
+.skillnet-shell .dsh-evaluation-report section h3 .dsh-evaluation-level {
+  float: none;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.skillnet-shell .dsh-evaluation-report section h3 .dsh-evaluation-level[data-level='Good'] {
+  background: var(--sn-positive-bg);
+  color: var(--sn-positive);
+}
+.skillnet-shell .dsh-evaluation-report section h3 .dsh-evaluation-level[data-level='Average'] {
+  background: var(--sn-amber-bg);
+  color: var(--sn-amber);
+}
+.skillnet-shell .dsh-evaluation-report section h3 .dsh-evaluation-level[data-level='Poor'] {
+  background: var(--sn-danger-bg);
+  color: var(--sn-danger);
+}
+.skillnet-shell .dsh-evaluation-report section p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--sn-dialog-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Top bar right-aligned usage button beside Model and Task Match + de-cluttered workbench aesthetic */
+.skillnet-shell .dataset-bar > button.dsh-usage-action {
+  margin-left: auto;
+}
+.skillnet-shell .dataset-bar > button.dsh-usage-action + .dsh-workbench-tools {
+  margin-left: 0;
+}
+
+/* Bold workbench declutter: borderless toolbar, clean section headers, refined hierarchy */
+.skillnet-shell .compact-workbench .dataset-controls .dataset-bar {
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.skillnet-shell
+  .compact-workbench
+  .dataset-bar
+  > :is(.local-library-menu > summary, .dsh-workbench-tools > summary, button.dsh-workbench-action),
+.skillnet-shell .compact-workbench .local-library-menu > summary,
+.skillnet-shell .compact-workbench .dsh-workbench-tools > summary {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sn-dialog-secondary);
+  font-weight: 500;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+}
+.skillnet-shell
+  .compact-workbench
+  .dataset-bar
+  > :is(
+    .local-library-menu > summary,
+    .dsh-workbench-tools > summary,
+    button.dsh-workbench-action
+  ):hover,
+.skillnet-shell .compact-workbench .local-library-menu > summary:hover,
+.skillnet-shell .compact-workbench .dsh-workbench-tools > summary:hover,
+.skillnet-shell .compact-workbench .local-library-menu[open] > summary,
+.skillnet-shell .compact-workbench .dsh-workbench-tools[open] > summary {
+  background: var(--sn-dialog-surface);
+  border-color: var(--sn-dialog-border);
+  color: var(--sn-dialog-text);
+}
+.skillnet-shell .compact-workbench .workspace {
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(15, 38, 48, 0.04);
+}
+.skillnet-shell .compact-workbench .list-caption {
+  display: none;
+}
+.skillnet-shell .compact-workbench .graph-subtitle .graph-limit {
+  opacity: 0.65;
+  font-size: 11.5px;
+}
+.skillnet-shell .compact-workbench .graph-panel-actions button.dsh-graph-action {
+  background: var(--sn-primary);
+  border-color: var(--sn-primary);
+  color: var(--sn-primary-text);
+  font-weight: 550;
+  border-radius: 8px;
+}
+.skillnet-shell
+  .compact-workbench
+  .graph-panel-actions
+  button.dsh-graph-action:hover:not(:disabled) {
+  background: var(--sn-primary-hover);
+  border-color: var(--sn-primary-hover);
+}

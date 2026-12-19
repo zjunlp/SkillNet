@@ -1,22 +1,83 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, CircleHelp, GitBranch, Search, Upload, X } from 'lucide-react'
-import { relationLabel, skillShortName } from './data'
-import { SkillInspector, RelationInspector } from './Inspectors'
+import { useActions, useLibraryBinding } from './Actions'
+import type { ReactNode } from 'react'
+import type { Dataset, Skill } from './data'
+import type { LocalLibrary, LocalLibraryData } from './localLibrary'
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronRight,
+  CircleHelp,
+  FolderOpen,
+  GitBranch,
+  RefreshCw,
+  Search,
+  Settings2,
+  Unlink,
+  Upload,
+  X,
+} from 'lucide-react'
+import { relationLabel } from './data'
+import { SkillInspector, RelationInspector, SourceDialog } from './Inspectors'
 import { useWorkspace } from './useWorkspace'
 import { GraphView } from './GraphView'
-import './styles.css'
+import { useFeatures } from './features'
+import { upstreamGitHub } from './WorkbenchPolish'
+import { firstConnectedSkill } from './selection'
+import { Select } from './Select'
+import { useHostLocale } from './i18n'
 
 function compactNumber(value: number) {
-  return new Intl.NumberFormat('en-US').format(value)
+  return new Intl.NumberFormat('zh-CN').format(value)
 }
 
-export default function App() {
+export interface WorkbenchContext {
+  library: LocalLibrary | undefined
+  localData: LocalLibraryData | null
+  dataset: Dataset
+  selectedSkill: Skill | undefined
+  selectSkill: (id: string) => void
+  selectRelation: (id: string) => void
+  showGraph: () => void
+  locateSkills: (ids: string[]) => void
+  refresh: () => void
+}
+
+export default function App({
+  logoUrl = '/skillnet.png',
+  headerActions,
+  renderActions,
+  renderOptions,
+  renderLibraryManagement,
+  renderListActions,
+  renderGraphActions,
+  renderGraphResult,
+  renderSkillActions,
+  renderSkillResult,
+  emptyLibraryActions,
+  renderEmptyGraphHint,
+  compactControls = false,
+}: {
+  pickDirectory?: () => Promise<string | null>
+  logoUrl?: string
+  headerActions?: ReactNode
+  renderActions?: (context: WorkbenchContext) => ReactNode
+  renderOptions?: (context: WorkbenchContext) => ReactNode
+  renderLibraryManagement?: (closeMenu: () => void, context: WorkbenchContext) => ReactNode
+  renderListActions?: (context: WorkbenchContext) => ReactNode
+  emptyLibraryActions?: ReactNode
+  renderEmptyGraphHint?: (context: WorkbenchContext) => ReactNode
+  renderGraphActions?: (context: WorkbenchContext) => ReactNode
+  renderGraphResult?: (context: WorkbenchContext) => ReactNode
+  renderSkillActions?: (context: WorkbenchContext) => ReactNode
+  renderSkillResult?: (context: WorkbenchContext) => ReactNode
+  compactControls?: boolean
+}) {
   const {
     dataset,
     importedDatasets,
     localLibraries,
     localData,
-    sourceId,
     collection,
     selectedSkillId,
     setSelectedSkillId,
@@ -25,62 +86,100 @@ export default function App() {
     loading,
     restoring,
     openLocalLibrary,
+    refreshLocalLibrary,
     connectLocalLibrary,
+
     createPersonalLibrary,
     updateIndex,
     forgetLocalLibrary,
     importFile,
     removeImport,
     changeLibrary,
-    changeContent,
   } = useWorkspace()
+  const libraryMenu = useRef<HTMLDetailsElement>(null)
+  const zh = useHostLocale() === 'zh'
   const [sourcePathInput, setSourcePathInput] = useState('')
   const [indexPathInput, setIndexPathInput] = useState('')
   const [selectedRelationId, setSelectedRelationId] = useState<string | null>(null)
-  const [focusedLine, setFocusedLine] = useState<number | null>(null)
+  const [evidenceSource, setEvidenceSource] = useState<{
+    skill: Skill
+    line: number | null
+  } | null>(null)
   const [query, setQuery] = useState('')
+  const { workbenchPolish, graphComposeAndLocate } = useFeatures()
   const [depth, setDepth] = useState<1 | 2>(1)
   const [viewMode, setViewMode] = useState<'graph' | 'list'>('graph')
+  const [highlight, setHighlight] = useState<{ collection: string; ids: string[] } | null>(null)
+  const located =
+    graphComposeAndLocate && highlight?.collection === collection ? highlight.ids : undefined
   const [relationQuery, setRelationQuery] = useState('')
   const [relationType, setRelationType] = useState<'all' | 'compose_with' | 'similar_to'>('all')
   const fileInput = useRef<HTMLInputElement>(null)
   const skillList = useRef<HTMLDivElement>(null)
+  const skipScrollSkillId = useRef<string | null>(null)
   const graphCanvas = useRef<HTMLDivElement>(null)
+  const detailPanel = useRef<HTMLElement>(null)
+
+  function closeLibraryMenu() {
+    const menu = libraryMenu.current
+    if (!menu) return
+    menu.open = false
+    menu.querySelector('summary')?.focus()
+  }
 
   useEffect(() => {
+    function closeOnOutsidePointer(event: PointerEvent) {
+      const menu = libraryMenu.current
+      const target = event.target
+      if (!menu?.open || !(target instanceof Node) || menu.contains(target)) return
+      if (target instanceof Element && target.closest('.sn-select-portal')) return
+      menu.open = false
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePointer)
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer)
+  }, [])
+
+  useEffect(() => {
+    if (libraryMenu.current) libraryMenu.current.open = false
     setSelectedRelationId(null)
-    setFocusedLine(null)
     setQuery('')
     setRelationQuery('')
     setRelationType('all')
     setDepth(1)
     setSourcePathInput('')
     setIndexPathInput('')
-  }, [dataset, collection, sourceId])
+  }, [dataset, collection])
 
   const addLocalLibrary = () => void connectLocalLibrary(sourcePathInput)
   const setLocalIndex = () => {
     if (!indexPathInput.trim()) {
-      setError('Enter an analysis folder path.')
+      setError('请输入分析目录路径。')
       return
     }
     void updateIndex(indexPathInput.trim())
   }
   const useDefaultIndex = () => void updateIndex()
+  const relationDataset = localData?.analysis || dataset
+  const analyzedSkills = useMemo(
+    () => new Map(localData?.analysis?.skills.map((skill) => [skill.id, skill])),
+    [localData?.analysis],
+  )
   const graphDataset = useMemo(
     () =>
-      dataset.kind === 'snapshot' && relationType !== 'all'
+      relationDataset.kind === 'snapshot' && relationType !== 'all'
         ? {
-            ...dataset,
-            relations: dataset.relations.filter((relation) => relation.type === relationType),
+            ...relationDataset,
+            relations: relationDataset.relations.filter(
+              (relation) => relation.type === relationType,
+            ),
           }
-        : dataset,
-    [dataset, relationType],
+        : relationDataset,
+    [relationDataset, relationType],
   )
   const relationRows = useMemo(() => {
     const needle = relationQuery.trim().toLocaleLowerCase()
     if (!needle) return graphDataset.relations
-    const byId = new Map(dataset.skills.map((skill) => [skill.id, skill]))
+    const byId = new Map(relationDataset.skills.map((skill) => [skill.id, skill]))
     return graphDataset.relations.filter((relation) => {
       const source = byId.get(relation.source)
       const target = byId.get(relation.target)
@@ -92,38 +191,46 @@ export default function App() {
         ...relation.contexts.flatMap((context) => [context.scenario, context.explanation]),
       ].some((value) => value?.toLocaleLowerCase().includes(needle))
     })
-  }, [graphDataset, dataset.skills, relationQuery])
+  }, [graphDataset, relationDataset.skills, relationQuery])
   const analysisCounts = useMemo(
     () => ({
-      compose: dataset.relations.filter((relation) => relation.type === 'compose_with').length,
-      similar: dataset.relations.filter((relation) => relation.type === 'similar_to').length,
+      compose: relationDataset.relations.filter((relation) => relation.type === 'compose_with')
+        .length,
+      similar: relationDataset.relations.filter((relation) => relation.type === 'similar_to')
+        .length,
     }),
-    [dataset],
+    [relationDataset],
   )
   const selectedSkill = useMemo(
     () => dataset.skills.find((skill) => skill.id === selectedSkillId) ?? dataset.skills[0],
     [dataset, selectedSkillId],
   )
   const selectedRelation = useMemo(
-    () => dataset.relations.find((relation) => relation.id === selectedRelationId) ?? null,
-    [dataset, selectedRelationId],
+    () => relationDataset.relations.find((relation) => relation.id === selectedRelationId) ?? null,
+    [relationDataset, selectedRelationId],
   )
+  const graphFocus = useMemo(() => {
+    const selected = graphDataset.skills.find((skill) => skill.id === selectedSkillId)
+    if (selected) return selected
+    const fallback = firstConnectedSkill(graphDataset)
+    return graphDataset.skills.find((skill) => skill.id === fallback)
+  }, [graphDataset, selectedSkillId])
   const related = useMemo(
     () =>
-      dataset.relations.filter(
+      relationDataset.relations.filter(
         (relation) =>
           relation.source === selectedSkill?.id || relation.target === selectedSkill?.id,
       ),
-    [dataset, selectedSkill],
+    [relationDataset, selectedSkill],
   )
   const relationCounts = useMemo(() => {
     const counts = new Map<string, number>()
-    dataset.relations.forEach((relation) => {
+    relationDataset.relations.forEach((relation) => {
       counts.set(relation.source, (counts.get(relation.source) ?? 0) + 1)
       counts.set(relation.target, (counts.get(relation.target) ?? 0) + 1)
     })
     return counts
-  }, [dataset])
+  }, [relationDataset])
   const filteredSkills = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase()
     return dataset.skills.filter(
@@ -134,194 +241,356 @@ export default function App() {
   }, [dataset, query])
   const displayedSkills = filteredSkills.slice(0, 200)
   const skillNames = useMemo(
-    () => new Map(dataset.skills.map((skill) => [skill.id, skillShortName(skill)])),
-    [dataset.skills],
+    () => new Map(relationDataset.skills.map((skill) => [skill.id, skill.name])),
+    [relationDataset.skills],
   )
   const relationSkillName = (id: string) => skillNames.get(id) ?? id
   useEffect(() => {
+    if (skipScrollSkillId.current === selectedSkillId) {
+      skipScrollSkillId.current = null
+      return
+    }
+    skipScrollSkillId.current = null
     const list = skillList.current
     if (!list) return
     const rows = Array.from(list.querySelectorAll<HTMLButtonElement>('.skill-row'))
     const row = rows.find((item) => item.dataset.skillId === selectedSkillId)
-    if (row && rows[0]) list.scrollTop = Math.max(0, row.offsetTop - rows[0].offsetTop)
-  }, [selectedSkillId, dataset, filteredSkills])
+    if (!row) return
+    const listRect = list.getBoundingClientRect()
+    const rowRect = row.getBoundingClientRect()
+    if (rowRect.top < listRect.top) {
+      list.scrollTop += rowRect.top - listRect.top
+    } else if (rowRect.bottom > listRect.bottom) {
+      list.scrollTop += rowRect.bottom - listRect.bottom
+    }
+  }, [selectedSkillId, dataset])
   useEffect(() => {
+    const canvas = graphCanvas.current
+    if (!canvas) return
     const centerGraph = () => {
-      const canvas = graphCanvas.current
-      if (canvas && window.matchMedia('(max-width: 760px)').matches) {
-        canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2
-      }
+      canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2
     }
     centerGraph()
-    window.addEventListener('resize', centerGraph)
-    return () => window.removeEventListener('resize', centerGraph)
-  }, [selectedSkillId, depth, dataset])
+    const observer = new ResizeObserver(centerGraph)
+    observer.observe(canvas)
+    return () => observer.disconnect()
+  }, [selectedSkillId, depth, dataset, viewMode, relationDataset.kind])
 
   const selectSkill = (id: string) => {
+    if (!dataset.skills.some((skill) => skill.id === id)) {
+      const saved = relationDataset.skills.find((skill) => skill.id === id)
+      if (saved) setEvidenceSource({ skill: saved, line: null })
+      return
+    }
     setSelectedSkillId(id)
     setSelectedRelationId(null)
-    setFocusedLine(null)
   }
   const selectRelation = (id: string) => {
     setSelectedRelationId(id)
-    setFocusedLine(null)
   }
   const focusEvidence = (skillId: string, line: number) => {
-    setSelectedSkillId(skillId)
-    setSelectedRelationId(null)
-    setFocusedLine(line)
+    const saved = relationDataset.skills.find((skill) => skill.id === skillId)
+    if (saved) setEvidenceSource({ skill: saved, line })
   }
   const emptyLocalLibrary =
-    collection.startsWith('local:') &&
-    sourceId === 'local-source' &&
-    localData?.source.skills.length === 0
+    collection.startsWith('local:') && localData?.source.skills.length === 0 && !localData.analysis
   const showWorkbench = !restoring && collection !== 'personal' && !emptyLocalLibrary
   const currentLibrary = localLibraries.find((item) => item.id === collection)
+  const analysisLibrary = currentLibrary ? currentLibrary : undefined
+  const workbenchContext: WorkbenchContext = {
+    library: currentLibrary,
+    localData,
+    dataset,
+    selectedSkill,
+    selectSkill,
+    selectRelation,
+    showGraph: () => {
+      setViewMode('graph')
+      requestAnimationFrame(() => graphCanvas.current?.scrollIntoView({ block: 'nearest' }))
+    },
+    locateSkills: (ids) => {
+      const visibleIds = [...new Set(ids)].filter((id) =>
+        dataset.skills.some((skill) => skill.id === id),
+      )
+      if (!graphComposeAndLocate || !visibleIds.length) return
+      setHighlight({ collection, ids: visibleIds })
+      setViewMode('graph')
+      selectSkill(visibleIds[0])
+    },
+    refresh: () => {
+      if (currentLibrary) refreshLocalLibrary(currentLibrary)
+    },
+  }
+  useLibraryBinding(workbenchContext)
+  const actions = useActions()
+  const visibleGraph = located?.length
+    ? {
+        ...graphDataset,
+        skills: [
+          ...new Map([
+            ...graphDataset.skills.map((skill) => [skill.id, skill] as const),
+            ...dataset.skills
+              .filter((skill) => located.includes(skill.id))
+              .map((skill) => [skill.id, skill] as const),
+          ]).values(),
+        ],
+      }
+    : graphDataset
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${compactControls ? ' compact-workbench' : ''}`}>
       <header className="site-header">
         <div className="site-header-inner">
-          <a href="https://skillnet.openkg.cn/" className="brand" aria-label="SkillNet website">
-            <img src="/skillnet.png" alt="SkillNet" />
+          <a href="https://skillnet.openkg.cn/" className="brand" aria-label="SkillNet 官网">
+            <img src={logoUrl} alt="SkillNet" />
           </a>
           <div className="header-spacer" />
-          <a
-            className="header-link"
-            href="https://github.com/zjunlp/SkillNet"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub <ArrowRight size={14} />
-          </a>
+          {headerActions}
+          {!workbenchPolish && (
+            <a className="header-link" href={upstreamGitHub} target="_blank" rel="noreferrer">
+              GitHub <ArrowRight size={14} />
+            </a>
+          )}
         </div>
       </header>
 
       <main>
-        <fieldset className="dataset-controls" disabled={loading || restoring}>
-          <section className="dataset-bar" aria-label="Current data source">
+        <fieldset
+          className={`dataset-controls${compactControls && currentLibrary ? ' dsh-connected-controls' : ''}`}
+          disabled={loading || restoring}
+        >
+          <section className="dataset-bar" aria-label="当前数据源">
             <label className="collection-control">
-              Skill library{' '}
-              <select
+              技能库{' '}
+              <Select
                 value={collection}
-                aria-label="Skill library"
-                disabled={loading || restoring}
-                onChange={(event) => changeLibrary(event.target.value)}
-              >
-                <optgroup label="My skill library">
-                  <option value="personal">My skill library</option>
-                  {localLibraries.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      Local: {item.name}
-                    </option>
-                  ))}
-                </optgroup>
-                {importedDatasets.length > 0 && (
-                  <optgroup label="Imported snapshots">
-                    {importedDatasets.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.dataset.title}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
-            </label>
-            <label className="collection-control">
-              View{' '}
-              <select
-                value={sourceId}
-                aria-label="View"
-                disabled={
-                  loading ||
-                  restoring ||
-                  collection === 'personal' ||
-                  collection.startsWith('imported:')
+                aria-label="技能库"
+                searchPlaceholder={
+                  compactControls && localLibraries.length > 5 ? '搜索技能库' : undefined
                 }
-                onChange={(event) => changeContent(event.target.value)}
+                disabled={loading || restoring}
+                onValueChange={changeLibrary}
               >
-                {collection === 'personal' ? (
-                  <option value="personal">No folder selected</option>
-                ) : collection.startsWith('imported:') ? (
-                  <option value="imported">Imported analysis snapshot</option>
-                ) : collection.startsWith('local:') ? (
-                  <>
-                    <option value="local-source">Current skill files</option>
-                    {localData?.analysis && (
-                      <option value="local-analysis">
-                        Analysis results ({localData.analysis.skills.length}/
-                        {localData.source.skills.length})
-                      </option>
-                    )}
-                  </>
-                ) : null}
-              </select>
+                {collection === 'personal' && <option value="personal">选择技能目录</option>}
+                {importedDatasets.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.dataset.title}
+                  </option>
+                ))}
+                {localLibraries.map((item) => (
+                  <option key={item.id} value={item.id} disabled={Boolean(item.issue)}>
+                    {item.issue ? item.name + ' — ' + item.issue : item.name}
+                  </option>
+                ))}
+              </Select>
             </label>
-            {collection !== 'personal' && (
-              <details className="local-library-menu">
-                <summary>Local folders</summary>
-                <div>
-                  <label>
-                    Skills folder path
-                    <input
-                      value={sourcePathInput}
-                      onChange={(event) => setSourcePathInput(event.target.value)}
-                      placeholder="Absolute path to the skills folder"
-                    />
-                  </label>
-                  <button type="button" onClick={addLocalLibrary}>
-                    Add skill library
+            <details
+              className="local-library-menu"
+              ref={libraryMenu}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape' && event.currentTarget.open && !event.defaultPrevented) {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  closeLibraryMenu()
+                }
+              }}
+            >
+              <summary>{compactControls ? '管理' : '目录管理'}</summary>
+              <div className="library-menu-panel">
+                <div className="library-menu-heading">
+                  <strong>管理技能库</strong>
+                  <button
+                    type="button"
+                    className="library-menu-close"
+                    aria-label="关闭技能库管理"
+                    title="关闭技能库管理"
+                    onClick={closeLibraryMenu}
+                  >
+                    <X size={16} strokeWidth={1.8} aria-hidden="true" />
                   </button>
-                  {currentLibrary && (
-                    <>
-                      <p className="local-path">Current: {currentLibrary.sourcePath}</p>
-                      <button type="button" onClick={() => void openLocalLibrary(currentLibrary)}>
-                        Refresh folder
+                </div>
+                {currentLibrary && (
+                  <div className="library-menu-location">
+                    <div className="library-menu-location-header">
+                      <span>存储位置</span>
+                      <button
+                        type="button"
+                        className="library-menu-refresh"
+                        aria-label="刷新技能库"
+                        onClick={() => void openLocalLibrary(currentLibrary)}
+                      >
+                        <RefreshCw size={14} aria-hidden="true" />
+                        刷新
                       </button>
+                    </div>
+                    <code>{currentLibrary.sourcePath}</code>
+                  </div>
+                )}
+                <div className="library-menu-group">
+                  {collection === 'personal' && (
+                    <button type="button" onClick={() => void createPersonalLibrary()}>
+                      <FolderOpen size={16} aria-hidden="true" />
+                      {zh ? '打开或创建 ~/.skillnet/skills' : 'Open or create ~/.skillnet/skills'}
+                    </button>
+                  )}
+                  <details className="library-menu-disclosure">
+                    <summary>
+                      <FolderOpen size={16} aria-hidden="true" />
+                      连接已有目录
+                      <ChevronDown size={14} aria-hidden="true" />
+                    </summary>
+                    <form
+                      onSubmit={(event) => {
+                        event.preventDefault()
+                        if (sourcePathInput.trim()) addLocalLibrary()
+                      }}
+                    >
                       <label>
-                        Custom analysis folder
+                        技能目录路径
                         <input
-                          value={indexPathInput}
-                          onChange={(event) => setIndexPathInput(event.target.value)}
-                          placeholder={currentLibrary.indexPath ?? 'Default: .skillnet'}
+                          value={sourcePathInput}
+                          onChange={(event) => setSourcePathInput(event.target.value)}
+                          placeholder="技能目录的绝对路径"
                         />
                       </label>
-                      {currentLibrary.indexPath && (
-                        <p className="local-path">Analysis folder: {currentLibrary.indexPath}</p>
-                      )}
-                      <button type="button" onClick={() => void setLocalIndex()}>
-                        Connect analysis folder
+                      <button type="submit" disabled={!sourcePathInput.trim()}>
+                        连接技能库
                       </button>
-                      {currentLibrary.indexPath && (
-                        <button type="button" onClick={() => void useDefaultIndex()}>
-                          Use default .skillnet
-                        </button>
-                      )}
-                      <button type="button" onClick={() => void forgetLocalLibrary()}>
-                        Remove skill library
-                      </button>
-                    </>
-                  )}
+                    </form>
+                  </details>
                 </div>
-              </details>
-            )}
+                {(analysisLibrary || importedDatasets.length > 0) && (
+                  <div className="library-menu-group">
+                    {importedDatasets.length > 0 && (
+                      <label>
+                        已导入图谱
+                        <Select
+                          aria-label="已导入图谱"
+                          value={collection.startsWith('imported:') ? collection : ''}
+                          onValueChange={changeLibrary}
+                        >
+                          {importedDatasets.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.dataset.title}
+                            </option>
+                          ))}
+                        </Select>
+                      </label>
+                    )}
+                    {compactControls && collection.startsWith('imported:') && (
+                      <button
+                        className="library-menu-disconnect"
+                        type="button"
+                        onClick={() => void removeImport()}
+                      >
+                        移除快照
+                      </button>
+                    )}
+                    {analysisLibrary && (
+                      <details className="library-menu-disclosure">
+                        <summary>
+                          <Settings2 size={16} aria-hidden="true" />
+                          分析目录
+                          <ChevronDown size={14} aria-hidden="true" />
+                        </summary>
+                        <form
+                          onSubmit={(event) => {
+                            event.preventDefault()
+                            setLocalIndex()
+                          }}
+                        >
+                          {analysisLibrary.indexPath && (
+                            <div className="library-menu-location">
+                              <span>当前分析目录</span>
+                              <code>{analysisLibrary.indexPath}</code>
+                            </div>
+                          )}
+                          <label>
+                            自定义分析目录
+                            <input
+                              value={indexPathInput}
+                              onChange={(event) => setIndexPathInput(event.target.value)}
+                              placeholder="分析目录的绝对路径"
+                            />
+                          </label>
+                          <div className="library-menu-form-actions">
+                            <button type="submit" disabled={!indexPathInput.trim()}>
+                              连接分析目录
+                            </button>
+                            {analysisLibrary.indexPath && (
+                              <button type="button" onClick={useDefaultIndex}>
+                                使用默认分析目录
+                              </button>
+                            )}
+                          </div>
+                        </form>
+                      </details>
+                    )}
+                  </div>
+                )}
+                {renderLibraryManagement && (
+                  <div className="library-menu-group">
+                    {renderLibraryManagement(closeLibraryMenu, workbenchContext)}
+                  </div>
+                )}
+                {currentLibrary && (
+                  <div className="library-menu-group">
+                    <button
+                      type="button"
+                      className="library-menu-disconnect"
+                      onClick={() => void forgetLocalLibrary()}
+                    >
+                      <Unlink size={16} aria-hidden="true" />
+                      断开技能库
+                    </button>
+                  </div>
+                )}
+              </div>
+            </details>
+            {renderOptions?.(workbenchContext)}
             <div className="dataset-actions">
+              {currentLibrary && localData?.source.skills.length && !currentLibrary.indexPath ? (
+                <button
+                  type="button"
+                  data-operation="analyze"
+                  onClick={() => actions.open({ kind: 'analyze' })}
+                >
+                  {zh ? '分析技能库' : 'Analyze library'}
+                </button>
+              ) : null}
+              {currentLibrary &&
+                selectedSkill &&
+                localData?.source.skills.some((s) => s.id === selectedSkill.id) && (
+                  <button
+                    type="button"
+                    data-operation="evaluate"
+                    onClick={() => actions.open({ kind: 'evaluate', skill: selectedSkill.id })}
+                  >
+                    {zh ? '评估技能' : 'Evaluate skill'}
+                  </button>
+                )}
+              {currentLibrary && (
+                <button type="button" onClick={() => void openLocalLibrary(currentLibrary)}>
+                  <RefreshCw size={16} />
+                  刷新技能库
+                </button>
+              )}
               <button
                 type="button"
                 className="primary-button"
                 onClick={() => fileInput.current?.click()}
                 disabled={loading || restoring}
               >
-                <Upload size={16} /> {loading ? 'Loading…' : 'Import graph.json'}
+                <Upload size={16} /> {loading ? '加载中…' : '导入图谱'}
               </button>
-              {collection.startsWith('imported:') && (
+              {!compactControls && collection.startsWith('imported:') && (
                 <button
                   type="button"
                   className="text-button"
                   onClick={() => void removeImport()}
                   disabled={loading}
                 >
-                  Remove import
+                  移除快照
                 </button>
               )}
               <input
@@ -329,7 +598,7 @@ export default function App() {
                 type="file"
                 accept=".json,application/json"
                 className="visually-hidden"
-                aria-label="Choose graph.json file"
+                aria-label="选择 graph.json 图谱文件"
                 onChange={(event) => {
                   const file = event.target.files?.[0]
                   event.target.value = ''
@@ -337,19 +606,19 @@ export default function App() {
                 }}
               />
             </div>
-            {collection !== 'personal' && !emptyLocalLibrary && (
-              <div className="dataset-summary" aria-label="Data summary">
+            {!compactControls && collection !== 'personal' && !emptyLocalLibrary && (
+              <div className="dataset-summary" aria-label="数据概况">
                 {dataset.kind === 'source' ? (
                   <span>
-                    <strong>{compactNumber(dataset.skills.length)}</strong> skills
+                    <strong>{compactNumber(dataset.skills.length)}</strong> 项技能
                   </span>
                 ) : (
                   <>
                     <span>
-                      <strong>{compactNumber(analysisCounts.compose)}</strong> composable
+                      <strong>{compactNumber(analysisCounts.compose)}</strong> 项可组合关系
                     </span>
                     <span>
-                      <strong>{compactNumber(analysisCounts.similar)}</strong> similar
+                      <strong>{compactNumber(analysisCounts.similar)}</strong> 项相似关系
                     </span>
                   </>
                 )}
@@ -357,28 +626,32 @@ export default function App() {
             )}
           </section>
         </fieldset>
-        {collection.startsWith('local:') &&
-          sourceId === 'local-analysis' &&
-          localData &&
-          (localData.changedSkills > 0 ||
-            localData.removedSkills > 0 ||
-            localData.addedSkills > 0) && (
+        {localData?.analysis &&
+          localData.changedSkills + localData.removedSkills + localData.addedSkills > 0 && (
             <div className="stale-banner" role="status">
-              The analysis snapshot differs from the skills folder: {localData.changedSkills} skill
-              source files changed, and {localData.removedSkills} skills were removed, and{' '}
-              {localData.addedSkills} have not been analyzed. Relationships and evidence still use
-              the source from analysis time. Run SkillNet analyze again to update them.
+              {zh
+                ? '当前文件与快照有差异，关系依据来自保存的快照。'
+                : 'Files have changed. Relation evidence points to the saved snapshot.'}{' '}
+              (+{localData.addedSkills}, −{localData.removedSkills}, Δ{localData.changedSkills})
             </div>
           )}
+        {renderActions?.(workbenchContext)}
         {localData?.analysisError && (
           <div className="stale-banner" role="status">
-            Analysis could not be loaded: {localData.analysisError} Current skill files are still
-            available.
+            无法加载分析结果： {localData.analysisError} 仍可浏览当前技能文件。
           </div>
         )}
         {localData && localData.warnings.length > 0 && (
           <details className="stale-banner">
-            <summary>{localData.warnings.length} skill file(s) could not be read</summary>
+            <summary>
+              <ChevronRight
+                size={14}
+                strokeWidth={1.9}
+                className="dsh-disclosure-chevron"
+                aria-hidden="true"
+              />
+              <span>{localData.warnings.length} 个技能文件无法读取</span>
+            </summary>
             {localData.warnings.map((warning, index) => (
               <p key={index}>{warning}</p>
             ))}
@@ -387,124 +660,71 @@ export default function App() {
         {error && (
           <div className="error-banner" role="alert">
             <CircleHelp size={18} /> {error}
-            <button type="button" onClick={() => setError(null)} aria-label="Dismiss error">
+            <button type="button" onClick={() => setError(null)} aria-label="关闭错误提示">
               <X size={17} />
             </button>
           </div>
         )}
 
         {!restoring && collection === 'personal' && (
-          <fieldset className="dataset-controls" disabled={loading}>
-            <section className="onboarding" aria-label="My skill library">
-              <div className="onboarding-intro">
-                <span>My skill library</span>
-                <h1>
-                  {localLibraries.length ? 'Choose a skills folder' : 'Your skill library is empty'}
-                </h1>
-                <p>Your skills stay in a folder on your computer.</p>
+          <section className="onboarding" aria-label="选择技能目录">
+            <div className="onboarding-intro">
+              <h1>{localLibraries.length ? '请选择技能目录' : '尚未连接技能目录'}</h1>
+              <p>
+                {zh
+                  ? '打开含有 SKILL.md 的本地技能目录，或直接导入已保存的 graph.json。'
+                  : 'Connect a local skills folder containing SKILL.md files or import a saved graph.json.'}
+              </p>
+              <div className="web-start">
+                <button
+                  className="primary-button"
+                  onClick={() => {
+                    const menu = libraryMenu.current
+                    if (!menu) return
+                    menu.open = true
+                    const group = menu.querySelector('details')
+                    if (group) group.open = true
+                    menu.querySelector('input')?.focus()
+                  }}
+                >
+                  <FolderOpen size={16} />
+                  {zh ? '连接目录' : 'Connect folder'}
+                </button>
+                <button className="web-alt" onClick={() => fileInput.current?.click()}>
+                  <Upload size={16} />
+                  {zh ? '导入图谱' : 'Import graph'}
+                </button>
               </div>
-              {localLibraries.length > 0 && (
-                <div className="onboarding-connected">
-                  <h2>Connected folders</h2>
-                  {localLibraries.map((library) => (
-                    <button
-                      type="button"
-                      key={library.id}
-                      onClick={() => void openLocalLibrary(library, 'local-source')}
-                    >
-                      <span>
-                        {library.name}
-                        <small>{library.sourcePath}</small>
-                      </span>
-                      <ArrowRight size={16} />
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div className="onboarding-grid">
-                <div className="onboarding-choice">
-                  <h2>Start with an empty folder</h2>
-                  <p>
-                    Click to create <code>.skillnet/skills</code> in your home folder and connect it
-                    here.
-                  </p>
-                  <button
-                    type="button"
-                    className="primary-button"
-                    onClick={() => void createPersonalLibrary()}
-                    disabled={loading}
-                  >
-                    Create my skill library
-                  </button>
-                </div>
-                <div className="onboarding-choice">
-                  <h2>Use existing skills</h2>
-                  <p>
-                    Enter a folder that directly contains skill subfolders. Each skill subfolder
-                    needs a <code>SKILL.md</code> file.
-                  </p>
-                  <label>
-                    Absolute path to skills folder
-                    <input
-                      value={sourcePathInput}
-                      onChange={(event) => setSourcePathInput(event.target.value)}
-                      placeholder="For example, C:\Users\me\skills"
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="onboarding-secondary"
-                    onClick={addLocalLibrary}
-                    disabled={loading}
-                  >
-                    Connect existing folder
-                  </button>
-                </div>
-              </div>
-            </section>
-          </fieldset>
+            </div>
+          </section>
         )}
 
         {!restoring && emptyLocalLibrary && (
           <fieldset className="dataset-controls" disabled={loading}>
-            <section className="onboarding" aria-label="Empty local skill library">
+            <section className="onboarding" aria-label="空技能库">
               <div className="onboarding-intro">
-                <span>Local skill library</span>
-                <h1>This folder has no skills yet</h1>
+                <h1>技能库中暂无技能</h1>
                 <p>
-                  The folder is connected. Add skill subfolders at the path below, then click
-                  Refresh folder.
+                  {zh
+                    ? '将含有 SKILL.md 的技能子目录放入下方目录，然后刷新。'
+                    : 'Add a subfolder containing SKILL.md to this folder, then refresh.'}
                 </p>
               </div>
               <div className="onboarding-empty-path">
-                <strong>Skills folder</strong>
+                <strong>技能目录</strong>
                 <code>{currentLibrary?.sourcePath}</code>
               </div>
               <div className="onboarding-next">
-                <h2>How to add skills</h2>
-                <p>
-                  Copy existing skill folders here, or use this path when you download or create
-                  skills with SkillNet. Each skill needs its own subfolder with a{' '}
-                  <code>SKILL.md</code> file.
-                </p>
-                <code>
-                  skillnet download &lt;GitHub skill folder URL&gt; --target-dir &quot;
-                  {currentLibrary?.sourcePath}&quot;
-                </code>
-                <p>
-                  Creating skills also requires a model configuration. After adding skills, run{' '}
-                  <code>skillnet analyze &quot;{currentLibrary?.sourcePath}&quot;</code> to analyze
-                  relationships.
-                </p>
+                {emptyLibraryActions}
                 <button
                   type="button"
-                  className="primary-button"
+                  className={emptyLibraryActions ? 'dsh-workbench-action' : 'primary-button'}
                   onClick={() => {
-                    if (currentLibrary) void openLocalLibrary(currentLibrary, 'local-source')
+                    if (currentLibrary) void openLocalLibrary(currentLibrary)
                   }}
                   disabled={loading}
                 >
-                  Refresh folder
+                  刷新技能库
                 </button>
               </div>
             </section>
@@ -514,14 +734,15 @@ export default function App() {
         {showWorkbench && (
           <>
             <section className="workbench-heading">
-              <h1>Skills and relationships</h1>
+              <h1>技能与关系</h1>
             </section>
 
-            <section className="workspace" aria-label="Skill exploration workspace">
+            <section className="workspace" aria-label="技能与关系">
               <aside className="skill-panel">
-                <div className="panel-title">
-                  <strong>Skill list</strong>
+                <div className="panel-title skill-panel-title">
+                  <strong>技能列表</strong>
                   <span className="count-pill">{filteredSkills.length}</span>
+                  {renderListActions?.(workbenchContext)}
                 </div>
                 <label className="search-box">
                   <Search size={17} />
@@ -529,60 +750,71 @@ export default function App() {
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search name, capability, or ID"
-                    aria-label="Search skills"
+                    placeholder="搜索名称或能力"
+                    aria-label="搜索技能"
                   />
                   {query && (
-                    <button type="button" onClick={() => setQuery('')} aria-label="Clear search">
+                    <button type="button" onClick={() => setQuery('')} aria-label="清空搜索">
                       <X size={14} />
                     </button>
                   )}
                 </label>
                 <div className="list-caption">
                   <span>
-                    {query ? `${filteredSkills.length} matches` : 'All skills'}
-                    {filteredSkills.length > 200 &&
-                      ' (showing the first 200; search to narrow the list)'}
+                    {query ? `${filteredSkills.length} 项匹配` : '全部技能'}
+                    {filteredSkills.length > 200 && '（仅显示前 200 项，可搜索筛选）'}
                   </span>
                 </div>
                 <div className="skill-list" role="list" ref={skillList}>
                   {filteredSkills.length === 0 && (
                     <div className="no-results">
-                      No matching skills found.
+                      没有匹配的技能。
                       <button type="button" onClick={() => setQuery('')}>
-                        Clear search
+                        清空搜索
                       </button>
                     </div>
                   )}
                   {displayedSkills.map((skill) => {
                     const active = skill.id === selectedSkill?.id
                     const count = relationCounts.get(skill.id) ?? 0
+                    const analyzed = analyzedSkills.get(skill.id)
+                    const status = localData?.analysis
+                      ? !analyzed
+                        ? '未分析'
+                        : analyzed.source !== skill.source
+                          ? '待更新'
+                          : ''
+                      : ''
                     return (
                       <button
                         type="button"
                         className={`skill-row ${active ? 'is-active' : ''}`}
                         key={skill.id}
                         data-skill-id={skill.id}
-                        onClick={() => selectSkill(skill.id)}
+                        onClick={() => {
+                          skipScrollSkillId.current = skill.id
+                          selectSkill(skill.id)
+                        }}
                         aria-current={active ? 'true' : undefined}
+                        aria-label={`${skill.name}${status ? `，${status}` : relationDataset.kind === 'snapshot' ? `，${count} 条关系` : ''}`}
+                        title={skill.name}
                       >
-                        <span className="skill-row-top">
-                          <strong>{skillShortName(skill)}</strong>
-                          <ArrowRight size={15} />
+                        <span className="skill-row-name" translate="no">
+                          {skill.name}
                         </span>
-                        <span className="skill-row-description">
-                          {skill.description || 'View skill source and relationships'}
-                        </span>
-                        <span className="skill-row-bottom">
-                          <span>{skill.id}</span>
-                          <span className="skill-row-markers">
-                            {count > 0 && (
-                              <span>
-                                <GitBranch size={12} /> {count}
-                              </span>
-                            )}
-                          </span>
-                        </span>
+                        {status ? (
+                          <span className="skill-row-count">{status}</span>
+                        ) : (
+                          relationDataset.kind === 'snapshot' && (
+                            <span
+                              className="skill-row-count"
+                              aria-hidden="true"
+                              title={`${count} 条关系`}
+                            >
+                              <GitBranch size={14} /> {count}
+                            </span>
+                          )
+                        )}
                       </button>
                     )
                   })}
@@ -591,36 +823,71 @@ export default function App() {
 
               <div className="graph-panel">
                 <div className="panel-title graph-panel-title">
-                  <strong>Relationship view</strong>
-                  {dataset.kind === 'snapshot' && (
-                    <div className="graph-view-controls">
-                      <div className="graph-tools">
-                        <button
-                          type="button"
-                          className={viewMode === 'graph' ? 'is-on' : ''}
-                          onClick={() => setViewMode('graph')}
-                          aria-pressed={viewMode === 'graph'}
-                        >
-                          Graph
-                        </button>
-                        <button
-                          type="button"
-                          className={viewMode === 'list' ? 'is-on' : ''}
-                          onClick={() => setViewMode('list')}
-                          aria-pressed={viewMode === 'list'}
-                        >
-                          List
-                        </button>
-                      </div>
-                      {viewMode === 'graph' && (
+                  <strong>关系视图</strong>
+                  <div className="graph-panel-actions">
+                    {renderGraphActions?.(workbenchContext)}
+                    {relationDataset.kind === 'snapshot' && (
+                      <div className="graph-view-controls">
                         <div className="graph-tools">
+                          <button
+                            type="button"
+                            className={viewMode === 'graph' ? 'is-on' : ''}
+                            onClick={() => setViewMode('graph')}
+                            aria-pressed={viewMode === 'graph'}
+                          >
+                            关系图
+                          </button>
+                          <button
+                            type="button"
+                            className={viewMode === 'list' ? 'is-on' : ''}
+                            onClick={() => setViewMode('list')}
+                            aria-pressed={viewMode === 'list'}
+                          >
+                            列表
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {renderGraphResult?.(workbenchContext)}
+                {located && (
+                  <div className="dsh-graph-located">
+                    <span>正在显示匹配结果（{located.length} 项）</span>
+                    <button type="button" onClick={() => setHighlight(null)}>
+                      清除
+                    </button>
+                  </div>
+                )}
+                {relationDataset.kind === 'snapshot' && (
+                  <div className="graph-subtitle">
+                    {viewMode === 'list' && <span>{relationRows.length} 条关系</span>}
+                    <label className="graph-relation-control">
+                      关系类型{' '}
+                      <Select
+                        aria-label="关系类型"
+                        compact
+                        value={relationType}
+                        onValueChange={(value) => {
+                          setRelationType(value as 'all' | 'compose_with' | 'similar_to')
+                          setSelectedRelationId(null)
+                        }}
+                      >
+                        <option value="all">全部</option>
+                        <option value="compose_with">可组合</option>
+                        <option value="similar_to">相似</option>
+                      </Select>
+                    </label>
+                    {viewMode === 'graph' && (
+                      <>
+                        <div className="graph-tools graph-depth-tools">
                           <button
                             type="button"
                             className={depth === 1 ? 'is-on' : ''}
                             onClick={() => setDepth(1)}
                             aria-pressed={depth === 1}
                           >
-                            1 hop
+                            一跳
                           </button>
                           <button
                             type="button"
@@ -628,75 +895,52 @@ export default function App() {
                             onClick={() => setDepth(2)}
                             aria-pressed={depth === 2}
                           >
-                            2 hops
+                            两跳
                           </button>
                         </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-                {dataset.kind === 'snapshot' && (
-                  <div className="graph-subtitle">
-                    <span>
-                      {viewMode === 'graph' ? (
-                        <>
-                          Focused on{' '}
-                          <strong>{selectedSkill ? skillShortName(selectedSkill) : '—'}</strong>
-                        </>
-                      ) : (
-                        `${relationRows.length} relationships`
-                      )}
-                    </span>
-                    <label className="graph-relation-control">
-                      Relationship{' '}
-                      <select
-                        value={relationType}
-                        onChange={(event) => {
-                          setRelationType(
-                            event.target.value as 'all' | 'compose_with' | 'similar_to',
-                          )
-                          setSelectedRelationId(null)
-                        }}
-                      >
-                        <option value="all">All</option>
-                        <option value="compose_with">Composable</option>
-                        <option value="similar_to">Similar</option>
-                      </select>
-                    </label>
-                    {viewMode === 'graph' && (
-                      <span className="graph-limit">
-                        Showing up to {depth === 1 ? 10 : 16} neighbors; see all relationships in
-                        List
-                      </span>
+                        <span className="graph-limit">
+                          {relationDataset.relations.length ? (
+                            <>最多 {depth === 1 ? 10 : 16} 个相邻技能，全部关系见列表</>
+                          ) : (
+                            '暂无已识别关系'
+                          )}
+                        </span>
+                      </>
                     )}
                   </div>
                 )}
-                {dataset.kind === 'source' ? (
+                {relationDataset.kind === 'source' && !located ? (
                   <div className="graph-empty">
                     <strong>
-                      {localData?.analysisStatus === 'error'
-                        ? 'Analysis unavailable'
-                        : localData?.analysis
-                          ? 'Analysis results available'
-                          : 'Not analyzed yet'}
+                      {localData?.analysisStatus === 'error' ? '分析结果不可用' : '尚未建图'}
                     </strong>
-                    <span>
-                      {localData?.analysis
-                        ? 'Choose an analysis snapshot from View to inspect relationships and evidence.'
-                        : 'Run SkillNet analyze to discover composable and similar skills.'}
-                    </span>
-                    {currentLibrary && !localData?.analysis && (
-                      <code>skillnet analyze "{currentLibrary.sourcePath}"</code>
+                    {(localData?.analysisStatus !== 'error' &&
+                      renderEmptyGraphHint?.(workbenchContext)) || (
+                      <span className="web-empty-graph">
+                        {currentLibrary &&
+                        !currentLibrary.indexPath &&
+                        localData?.source.skills.length
+                          ? zh
+                            ? '点击“分析技能库”生成关系图，或导入已保存的 graph.json。'
+                            : 'Choose Analyze library to build a graph or import a saved graph.json.'
+                          : zh
+                            ? '导入 graph.json，或在终端完成分析后刷新技能库。'
+                            : 'Import graph.json or analyze in your terminal and refresh the library.'}
+                        {currentLibrary && !currentLibrary.indexPath && (
+                          <code translate="no">skillnet analyze "{currentLibrary.sourcePath}"</code>
+                        )}
+                      </span>
                     )}
                   </div>
                 ) : viewMode === 'graph' ? (
                   <div className="graph-canvas" ref={graphCanvas}>
-                    {selectedSkill && (
+                    {(graphFocus || (located && selectedSkill)) && (
                       <GraphView
-                        dataset={graphDataset}
-                        selectedSkillId={selectedSkill.id}
+                        dataset={visibleGraph}
+                        selectedSkillId={located?.[0] || graphFocus!.id}
                         selectedRelationId={selectedRelationId}
-                        depth={depth}
+                        depth={depth === 2 ? 2 : 1}
+                        highlighted={located}
                         onSelectSkill={selectSkill}
                         onSelectRelation={selectRelation}
                       />
@@ -710,13 +954,13 @@ export default function App() {
                         type="search"
                         value={relationQuery}
                         onChange={(event) => setRelationQuery(event.target.value)}
-                        placeholder="Search skills, scenarios, or explanations"
-                        aria-label="Search relationships"
+                        placeholder="搜索技能、场景或关系说明"
+                        aria-label="搜索关系"
                       />
                     </label>
                     <div className="relation-list" role="list">
                       {relationRows.length === 0 ? (
-                        <p className="relation-list-empty">No matching relationships.</p>
+                        <p className="relation-list-empty">没有匹配的关系。</p>
                       ) : (
                         relationRows.map((relation) => (
                           <button
@@ -726,15 +970,15 @@ export default function App() {
                             onClick={() => selectRelation(relation.id)}
                           >
                             <span className="relation-row-path">
-                              <strong>{relationSkillName(relation.source)}</strong>
+                              <strong translate="no">{relationSkillName(relation.source)}</strong>
                               <span>{relation.type === 'similar_to' ? '↔' : '→'}</span>
-                              <strong>{relationSkillName(relation.target)}</strong>
+                              <strong translate="no">{relationSkillName(relation.target)}</strong>
                             </span>
                             <span className="relation-row-detail">
                               <small className={`relation-badge ${relation.type}`}>
                                 {relationLabel(relation.type)}
                               </small>
-                              <span>
+                              <span translate="no">
                                 {relation.contexts[0]?.scenario ||
                                   relation.contexts[0]?.explanation}
                               </span>
@@ -745,48 +989,70 @@ export default function App() {
                     </div>
                   </div>
                 )}
-                {dataset.kind === 'snapshot' && (
+                {relationDataset.kind === 'snapshot' && (
                   <div className="graph-footer">
                     <div className="legend">
                       <span>
-                        <i className="legend-line compose" /> Composable
+                        <i className="legend-line compose" /> 可组合
                       </span>
                       <span>
-                        <i className="legend-line similar" /> Similar
+                        <i className="legend-line similar" /> 相似
                       </span>
                     </div>
                     <span className="graph-desktop-help">
-                      {viewMode === 'graph'
-                        ? 'Click a node or line for details'
-                        : 'Click a relationship to view its scenario and evidence'}
+                      {viewMode === 'graph' ? '点击节点或连线查看详情' : '点击关系查看场景与证据'}
                     </span>
-                    <span className="graph-mobile-help">
-                      {viewMode === 'graph'
-                        ? 'Swipe across the graph; tap a node or line for details'
-                        : 'Tap a relationship to view its scenario and evidence'}
-                    </span>
+                    {compactControls ? (
+                      <button
+                        type="button"
+                        className="text-button graph-details-jump"
+                        onClick={() => {
+                          detailPanel.current?.scrollIntoView({ block: 'start' })
+                          detailPanel.current?.focus({ preventScroll: true })
+                        }}
+                      >
+                        查看详情
+                      </button>
+                    ) : (
+                      <span className="graph-mobile-help">
+                        {viewMode === 'graph'
+                          ? '选择节点查看技能，选择连线查看关系。'
+                          : '点击关系查看场景与证据'}
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
 
-              <aside className="detail-panel">
+              <aside
+                className="detail-panel"
+                ref={detailPanel}
+                tabIndex={-1}
+                aria-label={selectedRelation ? '关系详情' : '技能详情'}
+              >
                 <div className="panel-title">
-                  <strong>{selectedRelation ? 'Relationship details' : 'Skill details'}</strong>
+                  <strong>{selectedRelation ? '关系详情' : '技能详情'}</strong>
                 </div>
                 {selectedRelation ? (
                   <RelationInspector
                     relation={selectedRelation}
-                    dataset={dataset}
+                    dataset={relationDataset}
                     onFocus={focusEvidence}
                     onSelectSkill={selectSkill}
                   />
                 ) : (
                   selectedSkill && (
                     <SkillInspector
+                      actions={renderSkillActions?.(workbenchContext)}
+                      result={renderSkillResult?.(workbenchContext)}
                       skill={selectedSkill}
                       dataset={dataset}
                       related={related}
-                      focusedLine={focusedLine}
+                      focusedLine={null}
+                      profileStale={Boolean(
+                        analyzedSkills.get(selectedSkill.id) &&
+                        analyzedSkills.get(selectedSkill.id)?.source !== selectedSkill.source,
+                      )}
                       onFocus={focusEvidence}
                       onSelectRelation={selectRelation}
                     />
@@ -797,6 +1063,14 @@ export default function App() {
           </>
         )}
       </main>
+      {evidenceSource && (
+        <SourceDialog
+          skill={evidenceSource.skill}
+          focusedLine={evidenceSource.line}
+          historical
+          onClose={() => setEvidenceSource(null)}
+        />
+      )}
     </div>
   )
 }

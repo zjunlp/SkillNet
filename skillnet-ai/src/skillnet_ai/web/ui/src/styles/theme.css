@@ -1,0 +1,131 @@
+/* The user's original light palette stays intact. Dark mode keeps the same sage-teal brand identity with desaturated, low-glare tokens. */
+.skillnet-shell {
+  --sn-catalog-repository: #087b61;
+  --sn-catalog-star: #946200;
+  --sn-catalog-star-icon: #d49b17;
+}
+body[data-ds-dark-theme] .skillnet-shell {
+  --sn-catalog-repository: #6cc9ae;
+  --sn-catalog-star: #dfb86b;
+  --sn-catalog-star-icon: #d4a64c;
+  --sn-canvas: var(--dsw-alias-bg-base, #15181c);
+  --sn-surface: #1c2026;
+  --sn-surface-muted: #232830;
+  --sn-surface-overlay: #21262e;
+  --sn-hover: rgba(214, 228, 240, 0.055);
+  --sn-header: rgba(24, 28, 34, 0.92);
+  --sn-text: #d5dde6;
+  --sn-text-secondary: #92a0ae;
+  --sn-text-tertiary: #6b7887;
+  --sn-border: rgba(210, 224, 236, 0.085);
+  --sn-accent: #5cc4a5;
+  --sn-accent-bg: rgba(74, 186, 154, 0.13);
+  --sn-accent-soft: #438c78;
+  --sn-accent-border: rgba(92, 196, 165, 0.34);
+  --sn-similar: #a98ef5;
+  --sn-similar-bg: rgba(169, 142, 245, 0.13);
+  --sn-success: #5cc4a5;
+  --sn-success-bg: rgba(92, 196, 163, 0.13);
+  --sn-success-border: rgba(92, 196, 163, 0.34);
+  --sn-node: #69788b;
+  --sn-edge: rgba(132, 154, 174, 0.38);
+  --sn-button: #1d7660;
+  --sn-button-hover: #238a71;
+  --sn-button-label: #e9f5f1;
+  --sn-error: #e28383;
+  --sn-error-bg: rgba(226, 131, 131, 0.11);
+  --sn-error-border: rgba(226, 131, 131, 0.28);
+  --sn-warning: #dfb86b;
+  --sn-warning-bg: rgba(223, 184, 107, 0.12);
+  --sn-warning-border: rgba(223, 184, 107, 0.28);
+  --sn-shadow: rgba(0, 0, 0, 0.42);
+  --sn-scrollbar: rgba(180, 196, 214, 0.16);
+  color-scheme: inherit;
+  font-family: var(--dsw-font-family);
+}
+body[data-ds-dark-theme] .skillnet-shell .primary-button {
+  background: var(--sn-button);
+  border-color: var(--sn-button);
+  color: var(--sn-button-label);
+}
+body[data-ds-dark-theme] .skillnet-shell .primary-button:hover {
+  background: var(--sn-button-hover);
+  border-color: var(--sn-button-hover);
+}
+body[data-ds-dark-theme] .skillnet-shell[data-workbench-polish] {
+  --sn-level-good: #88ccb6;
+  --sn-level-average: #d4ba7e;
+  --sn-level-poor: #e09ea1;
+}
+body[data-ds-dark-theme] .skillnet-shell .dsh-use-dialog {
+  background: var(--sn-surface-overlay);
+  border-color: rgba(210, 224, 236, 0.11);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+body[data-ds-dark-theme] .skillnet-shell .dsh-tools-body,
+body[data-ds-dark-theme] .skillnet-shell .local-library-menu > div {
+  background: var(--sn-surface-overlay);
+  border-color: rgba(210, 224, 236, 0.11);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+body[data-ds-dark-theme] .skillnet-shell .skill-path.is-compact button {
+  background: var(--sn-surface);
+  border-color: var(--sn-border);
+}
+body[data-ds-dark-theme] .skillnet-shell .skill-path.is-compact button:hover {
+  background: var(--sn-hover);
+}
+body[data-ds-dark-theme] .skillnet-shell .graph-node:not(.is-active) .node-circle {
+  fill: #272e38;
+  stroke: #728296;
+  stroke-width: 1.75;
+}
+body[data-ds-dark-theme] .skillnet-shell .graph-node:not(.is-active):hover .node-circle {
+  fill: rgba(92, 196, 165, 0.18);
+  stroke: var(--sn-accent);
+}
+body[data-ds-dark-theme] .skillnet-shell .graph-node .node-label {
+  fill: #c9d3df;
+  paint-order: stroke;
+  stroke: var(--sn-surface);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+body[data-ds-dark-theme] .skillnet-shell .graph-node.is-active .node-label {
+  fill: var(--sn-text);
+}
+body[data-ds-dark-theme] .skillnet-shell .graph-edge.compose_with .edge-line {
+  stroke: var(--sn-accent-soft);
+  opacity: 0.82;
+}
+body[data-ds-dark-theme] .skillnet-shell .graph-edge.similar_to .edge-line {
+  stroke: var(--sn-similar);
+  opacity: 0.78;
+}
+body[data-ds-dark-theme]
+  .skillnet-shell
+  .graph-edge:is(:hover, .is-selected, :focus-visible)
+  .edge-line {
+  opacity: 1;
+}
+body[data-ds-dark-theme]
+  .skillnet-shell
+  .graph-edge.compose_with:is(:hover, .is-selected, :focus-visible)
+  .edge-line {
+  stroke: var(--sn-accent);
+}
+body[data-ds-dark-theme] .skillnet-shell .graph-svg marker path {
+  stroke: var(--sn-accent-soft);
+}
+body[data-ds-dark-theme] .skillnet-shell input::placeholder,
+body[data-ds-dark-theme] .skillnet-shell textarea::placeholder {
+  color: var(--sn-text-tertiary);
+  opacity: 1;
+}
+body[data-ds-dark-theme] .skillnet-shell .brand img {
+  filter: brightness(1.9) saturate(0.9);
+}

@@ -36,7 +36,7 @@ def ui(
     browser: bool = typer.Option(True, "--browser/--no-browser"),
     dev: bool = typer.Option(False, help="Allow the Vite development UI on localhost:5173."),
 ):
-    """Browse local skills and analysis results in your browser; no model calls."""
+    """Open the local workbench to browse, create, evaluate and analyze skills."""
     try:
         from skillnet_ai.web.server import serve
     except ModuleNotFoundError as exc:

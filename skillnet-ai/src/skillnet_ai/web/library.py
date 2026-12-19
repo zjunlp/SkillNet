@@ -31,6 +31,9 @@ def read_library(source_path: str, index_path: str | None = None) -> dict[str, A
     remaining = MAX_BYTES
     for path in paths:
         try:
+            if path.is_symlink() or path.resolve() != path:
+                warnings.append(f"{path.parent.name}: Skipped a linked skill file.")
+                continue
             size = path.stat().st_size
         except OSError as exc:
             warnings.append(f"{path.parent.name}: {exc}")

@@ -7,12 +7,14 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "format": "prettier --write src vite.config.ts",
-    "format:check": "prettier --check src vite.config.ts"
+    "format:check": "prettier --check src vite.config.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
@@ -20,6 +22,9 @@
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.7.3",
     "vite": "^6.0.5",
-    "prettier": "^3.6.2"
+    "prettier": "^3.6.2",
+    "postcss": "^8.5.32",
+    "postcss-prefix-selector": "^2.1.1",
+    "@types/node": "^22.0.0"
   }
 }

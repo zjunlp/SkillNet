@@ -1,0 +1,229 @@
+/* Relation inspector visual hierarchy & typography polish */
+.skillnet-shell .relation-inspector {
+  display: flex;
+  flex-direction: column;
+}
+.skillnet-shell .relation-inspector .relation-header-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--sn-dialog-muted);
+}
+.skillnet-shell .relation-inspector .relation-path {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.skillnet-shell .relation-inspector .relation-skill-chip {
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid var(--sn-dialog-border);
+  border-radius: 7px;
+  background: var(--sn-dialog-surface);
+  color: var(--sn-dialog-text);
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.skillnet-shell .relation-inspector .relation-skill-chip:hover {
+  border-color: var(--sn-positive);
+  background: var(--sn-positive-bg);
+  color: var(--sn-positive);
+}
+.skillnet-shell .relation-inspector .relation-path-arrow {
+  flex: none;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--sn-dialog-secondary);
+  opacity: 0.72;
+}
+.skillnet-shell .relation-inspector .relation-provenance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.skillnet-shell .relation-inspector .relation-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--sn-positive-bg);
+  color: var(--sn-positive);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+.skillnet-shell .relation-inspector .relation-badge.similar_to {
+  background: #f0edfa;
+  color: #6d48ab;
+}
+body[data-ds-dark-theme] .skillnet-shell .relation-inspector .relation-badge.similar_to {
+  background: var(--sn-similar-bg);
+  color: var(--sn-similar);
+}
+.skillnet-shell .relation-inspector .relation-source-note {
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: var(--sn-dialog-secondary);
+  opacity: 0.68;
+}
+.skillnet-shell .relation-inspector .inspector-section.relation-scenario {
+  margin-top: 16px;
+  padding: 0;
+  border-top: 0;
+}
+.skillnet-shell
+  .relation-inspector
+  .inspector-section.relation-scenario
+  + .inspector-section.relation-scenario {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sn-dialog-border);
+}
+.skillnet-shell .relation-inspector .section-index {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  margin-bottom: 8px;
+  border-radius: 99px;
+  background: var(--sn-dialog-muted);
+  color: var(--sn-dialog-secondary);
+  font-size: 11.5px;
+  font-weight: 550;
+  line-height: 1.4;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+.skillnet-shell .relation-inspector .relation-scenario h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: normal;
+  color: var(--sn-dialog-text);
+}
+.skillnet-shell .relation-inspector .relation-scenario p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--sn-dialog-secondary);
+}
+.skillnet-shell .relation-inspector .condition-list {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border-inline-start: 2px solid var(--sn-dialog-border);
+  background: color-mix(in srgb, var(--sn-dialog-muted) 65%, transparent);
+}
+.skillnet-shell .relation-inspector .condition-list span {
+  position: relative;
+  display: block;
+  padding: 0 0 0 11px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--sn-dialog-secondary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: normal;
+}
+.skillnet-shell .relation-inspector .condition-list span::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sn-dialog-secondary) 55%, transparent);
+}
+.skillnet-shell .relation-inspector .relation-evidences {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--sn-dialog-border);
+}
+.skillnet-shell .relation-inspector .evidence-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0;
+}
+.skillnet-shell .relation-inspector .evidence-group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 110px;
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: normal;
+  color: var(--sn-dialog-secondary);
+}
+.skillnet-shell .relation-inspector .evidence-role {
+  flex: none;
+  font-weight: 500;
+  opacity: 0.78;
+}
+.skillnet-shell .relation-inspector .evidence-sep {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+}
+.skillnet-shell .relation-inspector .evidence-skill {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--sn-dialog-text);
+}
+.skillnet-shell .relation-inspector .evidence-links {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 0 1 auto;
+}
+.skillnet-shell .relation-inspector .evidence-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid color-mix(in srgb, var(--sn-positive) 22%, var(--sn-dialog-border));
+  border-radius: 5px;
+  background: var(--sn-dialog-surface);
+  color: var(--sn-positive);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+.skillnet-shell .relation-inspector .evidence-link:hover {
+  background: var(--sn-positive-bg);
+  border-color: var(--sn-positive);
+}

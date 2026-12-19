@@ -397,18 +397,20 @@ skillnet ui --skills-dir "/absolute/path/to/skills"
 ```
 
 The service opens `http://127.0.0.1:8765`. Omit `--skills-dir` to choose a folder
-in the interface; use `--no-browser` to suppress opening a tab, or `--port` to
+in the interface. Use `--no-browser` to suppress opening a tab or `--port` to
 change the port. Stop it with Ctrl+C.
 
-- Browse local `SKILL.md` files and search the skill list.
-- Switch **View** to **Analysis results** to inspect saved `compose_with` and
-  `similar_to` relationships in a graph or list, and follow evidence to source lines.
-- Import a complete SDK `graph.json`, or read the analysis in a folder's `.skillnet/`
-  directory. Generate analysis separately with `client.analyze(...)` or
-  `skillnet analyze`; the interface makes no model calls.
+- Browse local `SKILL.md` files, import `graph.json` or inspect the saved
+  `.skillnet/` index. Follow `compose_with` and `similar_to` links to source lines.
+- The source build adds public search, installation previews and draft editing.
+  Confirming a replacement retains the previous folder as a backup.
+- Generate and evaluate skills with your configured chat model. To build a graph
+  in the workbench, install the `graph` extra and configure embeddings too.
+  Confirm each request before sending content to a provider.
 
-Install `skillnet-ai[ui,graph]` if you also want to generate analysis locally.
-Browsing requires no model key, database, or Node.js.
+Browsing an installed release requires no model key, database or Node.js.
+Release 0.1.5 includes the earlier browser. To try the workbench, follow the
+[build instructions](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/src/skillnet_ai/web/ui/README.md#develop-and-build).
 
 The implementation lives in `src/skillnet_ai/web/`: Python serves local data and
 compiled assets, while `web/ui/` contains the React source. See the
