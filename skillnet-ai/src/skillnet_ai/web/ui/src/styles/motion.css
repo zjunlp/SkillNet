@@ -1,0 +1,115 @@
+.skillnet-shell .graph-node:focus,
+.skillnet-shell .graph-edge:focus {
+  outline: none;
+}
+
+.skillnet-shell .node-ripple {
+  fill: none;
+  stroke: var(--sn-accent, #10b981);
+  stroke-width: 1.8;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sn-node-ripple 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sn-node-ripple {
+  0% {
+    opacity: 0.42;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+.skillnet-shell .edge-flow {
+  fill: none;
+  stroke: #10b981;
+  stroke-width: 2.6;
+  stroke-dasharray: 7 15;
+  stroke-linecap: round;
+  pointer-events: none;
+  opacity: 0.88;
+  filter: drop-shadow(0 0 2.5px rgba(16, 185, 129, 0.4));
+  animation: sn-edge-flow 900ms linear infinite;
+}
+
+.skillnet-shell .edge-flow.compose_with,
+.skillnet-shell .graph-edge.compose_with .edge-flow {
+  stroke: #10b981;
+  filter: drop-shadow(0 0 2.5px rgba(16, 185, 129, 0.42));
+}
+
+.skillnet-shell .edge-flow.similar_to,
+.skillnet-shell .graph-edge.similar_to .edge-flow {
+  stroke: #8b5cf6;
+  filter: drop-shadow(0 0 2.5px rgba(139, 92, 246, 0.38));
+}
+
+body[data-skillnet-dark] .skillnet-shell .edge-flow.compose_with,
+body[data-skillnet-dark] .skillnet-shell .graph-edge.compose_with .edge-flow {
+  stroke: var(--sn-accent);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--sn-accent) 42%, transparent));
+}
+
+body[data-skillnet-dark] .skillnet-shell .edge-flow.similar_to,
+body[data-skillnet-dark] .skillnet-shell .graph-edge.similar_to .edge-flow {
+  stroke: #a78bfa;
+  filter: drop-shadow(0 0 3px rgba(167, 139, 250, 0.36));
+}
+
+@keyframes sn-edge-flow {
+  from {
+    stroke-dashoffset: 22;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.skillnet-shell .graph-hover-bar {
+  animation: sn-hover-bar-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sn-hover-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.skillnet-shell .sn-discover-page .sn-catalog .sn-card {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.skillnet-shell .sn-discover-page .sn-catalog .sn-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--sn-accent, #078b6b) 55%, var(--sn-dialog-border));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--sn-dialog-text) 9%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skillnet-shell .node-ripple {
+    animation: none;
+    opacity: 0;
+  }
+  .skillnet-shell .edge-flow,
+  .skillnet-shell .graph-hover-bar {
+    animation: none;
+  }
+  .skillnet-shell .sn-discover-page .sn-catalog .sn-card {
+    transition: none;
+  }
+  .skillnet-shell .sn-discover-page .sn-catalog .sn-card:hover {
+    transform: none;
+  }
+}

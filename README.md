@@ -1,477 +1,247 @@
-<div align="center">
-<a href="http://skillnet.openkg.cn/">
-    <img src="assets/brand/skillnet.png" width="190" alt="SkillNet Logo">
-</a>
+<a name="top"></a>
 
-# SkillNet
+<p align="center">
+  <a href="https://skillnet.openkg.cn/"><img src="assets/skillnet-readme/banner-en.png" alt="SkillNet" width="900"></a>
+</p>
 
-**Open infrastructure for discovering, evaluating, analyzing, and routing reusable AI agent skills.**
+<p align="center">
+  <strong>An open catalog of 500,000+ agent skills with a Python SDK and CLI.</strong>
+</p>
 
-[![PyPI version](https://badge.fury.io/py/skillnet-ai.svg)](https://pypi.org/project/skillnet-ai/)
-[![GitHub stars](https://img.shields.io/github/stars/zjunlp/SkillNet?style=social)](https://github.com/zjunlp/SkillNet)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![arXiv](https://img.shields.io/badge/arXiv-b5212f.svg?logo=arxiv)](https://arxiv.org/abs/2603.04448)
-[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-FFD21E)](https://huggingface.co/blog/xzwnlp/skillnet)
-[![Website](https://img.shields.io/badge/Website-skillnet.openkg.cn-0078D4.svg)](http://skillnet.openkg.cn/)
-[![On StackMap](https://img.shields.io/endpoint?url=https%3A%2F%2Fstackmap.shipwithai.xyz%2Fapi%2Fbadge%2Fskillnet.json)](https://stackmap.shipwithai.xyz/repos/zjunlp/skillnet?utm_source=badge)
+<p align="center">
+  <a href="https://pypi.org/project/skillnet-ai/"><img src="https://img.shields.io/pypi/v/skillnet-ai" height="22" alt="PyPI version of skillnet-ai"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.10%2B-3572A5" height="22" alt="Python 3.10+"></a>
+  <a href="https://arxiv.org/abs/2603.04448"><img src="https://img.shields.io/badge/arXiv-2603.04448-B31B1B" height="22" alt="arXiv 2603.04448"></a>
+  <a href="https://github.com/zjunlp/SkillNet/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-287D59" height="22" alt="MIT License"></a>
+</p>
 
-[Website](http://skillnet.openkg.cn/) · [Python SDK](./skillnet-ai) · [Local UI](#local-browser-interface) · [Examples](./examples) · [Experiments](./experiments) · [Paper](https://arxiv.org/abs/2603.04448)
+<p align="center">
+  <a href="https://skillnet.openkg.cn/">Website</a> &nbsp;&nbsp; <a href="#demo">Demo</a> &nbsp;&nbsp; <a href="#quick-start">Quick start</a> &nbsp;&nbsp; <a href="#how">How it works</a> &nbsp;&nbsp; <a href="#local-ui">Local UI</a> &nbsp;&nbsp; <a href="#sdk">SDK &amp; CLI</a> &nbsp;&nbsp; <a href="#api">API</a> &nbsp;&nbsp; <a href="#agents">Agents</a> &nbsp;&nbsp; <a href="#research">Research</a> &nbsp;&nbsp; <a href="#projects">Projects</a> &nbsp;&nbsp; <a href="#news">News</a>
+</p>
 
-</div>
+<p align="center">
+  <b>English</b> &nbsp;&nbsp; <a href="README_zh.md">简体中文</a>
+</p>
 
-<div align="center">
+<a name="overview"></a>
 
-<video src="https://github.com/user-attachments/assets/a18cf8a5-4842-4774-be75-5481d08e1ba3" controls="controls" width="800" preload="metadata"></video>
+## What can you do with SkillNet?
 
-</div>
+A **skill** teaches an agent how to perform a task. Each skill has its own folder with instructions in `SKILL.md` and optional scripts and reference files.
 
----
+Build a local library by installing skills from the [public catalog](https://skillnet.openkg.cn/resources) or creating your own. Describe a task, and SkillNet recommends skills from your library and explains why each one fits.
 
-SkillNet provides unified infrastructure for the agent skill lifecycle:
+<p align="center">
+  <a href="#quick-start"><img src="assets/skillnet-readme/find-en.png" alt="Discover &amp; install  search  Find public skills by keyword or describe a task.  download  Save the full skill folder from GitHub to your machine." width="272"></a>
+  <a href="#create"><img src="assets/skillnet-readme/write-en.png" alt="Create &amp; evaluate  create  Turn a prompt, document, repo or task history into a skill.  evaluate  Get five quality ratings and a reason for each." width="272"></a>
+  <a href="#how"><img src="assets/skillnet-readme/select-en.png" alt="Analyze &amp; route  analyze  Build a local index and a graph of related skills.  route  Get matching local skills, their paths and reasons." width="272"></a>
+</p>
 
-- **Discovery:** search a public skill library by keyword or semantic intent.
-- **Installation:** download skill folders from GitHub into local agent workspaces.
-- **Creation:** generate structured skills from repositories, documents, prompts, or execution traces.
-- **Evaluation:** assess skills for safety, completeness, executability, maintainability, and cost awareness.
-- **Analysis:** extract capabilities and usage scenarios, and infer relationships between local skills.
-- **Routing:** select skills for a task from your local library, with selection reasons.
+<p align="center">
+  <a href="https://skillnet.openkg.cn/package">Curated skill collections</a> &nbsp;&nbsp; <a href="https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md">Developer docs</a>
+</p>
 
-<div align="center">
+<a name="demo"></a>
 
-![SkillNet overview: skill categories, relationships, and evaluation dimensions](assets/media/skillnet-overview.gif)
+## SkillNet in 26 seconds
 
-</div>
+https://github.com/user-attachments/assets/a18cf8a5-4842-4774-be75-5481d08e1ba3
 
----
+[Download the original video (MP4)](https://github.com/zjunlp/SkillNet/raw/refs/heads/main/assets/media/skillnet.mp4)
+
+<a name="news"></a>
 
 ## News
 
-- **[2026-09-24]** [**skillnet-ai 0.1.2**](https://pypi.org/project/skillnet-ai/0.1.2/)
-  adds a [local browser interface](#local-browser-interface) for exploring skill
-  folders, analyzed relationships, and source evidence. Launch it with `skillnet ui`.
+🧩 &nbsp;**2026-12-14** &nbsp; The optional [DeepSeek Harness plugin](https://github.com/zjunlp/SkillNet-dsh) [v1.0.0](https://www.npmjs.com/package/skillnet-dsh/v/1.0.0) lets you find skills in the sidebar and use them in chat.
 
-- **[2026-08-20]** The updated [**SkillNet report**](https://arxiv.org/abs/2603.04448) presents
-  **SkillNet-Gym**, with executable benchmarks for skill construction, retrieval, and composition,
-  and **SkillNet-Fabric**, which routes tasks through a Wiki built for each task.
+🚀 &nbsp;**2026-11-02** &nbsp; [skillnet-ai 0.1.5](https://pypi.org/project/skillnet-ai/0.1.5/) adds [DeepSeek Harness](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md#deepseek-harness-explorer) as a third routing backend for the SDK and CLI.
 
-- **[2026-07-11]** The [**SkillNet library**](http://skillnet.openkg.cn/) now indexes
-  **500K+ GitHub skills**, with improved deduplication and broader coverage of scientific research
-  and data analysis. This update also adds local scenario graphs and orchestration.
+🔍 &nbsp;**2026-10-13** &nbsp; As of [0.1.4](https://pypi.org/project/skillnet-ai/0.1.4/), the SDK and CLI show the most relevant keyword matches first by default.
 
-- **[2026-03-26]** [**JiuwenClaw**](./examples/JiuwenClaw/README.md) integrates SkillNet as a
-  built-in skill marketplace, bringing skill discovery and installation into its agent workflow.
+🚀 &nbsp;**2026-09-24** &nbsp; Run `skillnet ui` in [0.1.2](https://pypi.org/project/skillnet-ai/0.1.2/) to [browse skills locally](#local-ui), explore the graph and check the source for each connection.
 
-- **[2026-03-12]** The [**SkillNet MCP server**](https://github.com/CycleChain/skillnet-mcp),
-  maintained by [CycleChain](https://github.com/CycleChain), makes SkillNet tools available to
-  MCP-compatible agents.
+📄 &nbsp;**2026-08-20** &nbsp; The [updated paper](https://arxiv.org/html/2603.04448v3) covers [SkillNet-Gym](https://github.com/zjunlp/SkillNet-Gym) for evaluation and [SkillNet-Fabric](https://github.com/zjunlp/SkillNet-Fabric) for routing with a task-specific Wiki.
 
-- **[2026-03-04]** [**SkillNet: Create, Evaluate, and Connect AI Skills**](https://arxiv.org/abs/2603.04448)
-  is now available on arXiv, describing the project's approach to reusable agent skills.
+🎉 &nbsp;**2026-07-11** &nbsp; Our [catalog](https://skillnet.openkg.cn/resources) now lists **over 500,000 GitHub skills**! We improved deduplication, expanded coverage of science and data analysis, and added local scenario graphs and skill orchestration.
 
-- **[2026-02-23]** [**OpenClaw**](https://github.com/openclaw/openclaw) now includes SkillNet
-  as a built-in skill for discovering and reusing agent capabilities.
+🧩 &nbsp;**2026-03-26** &nbsp; You can now search for and install SkillNet skills in the [JiuwenClaw](https://github.com/zjunlp/SkillNet/blob/main/examples/JiuwenClaw/README.md) marketplace.
 
----
+🧩 &nbsp;**2026-03-12** &nbsp; [CycleChain](https://github.com/CycleChain) released a community [MCP server](https://github.com/CycleChain/skillnet-mcp) so compatible agents can use SkillNet tools.
 
-## Web Platform
+📄 &nbsp;**2026-03-04** &nbsp; Our paper [SkillNet: Create, Evaluate, and Connect AI Skills](https://arxiv.org/abs/2603.04448) is now on arXiv.
 
-Explore the public skill library on [skillnet.openkg.cn](http://skillnet.openkg.cn/).
+🧩 &nbsp;**2026-02-23** &nbsp; [OpenClaw](https://github.com/openclaw/openclaw) now includes SkillNet as a built-in skill for finding and reusing agent skills.
 
-- **Find skills:** search the [skill library](http://skillnet.openkg.cn/resources) by keyword or semantic intent, and filter by category.
-- **Review skills:** inspect descriptions, evaluation ratings, and GitHub sources, with download links for reuse.
-- **Explore collections:** browse [curated skill collections](http://skillnet.openkg.cn/package) for specific domains and tasks, and inspect the relationships between their skills.
+<a name="quick-start"></a>
 
-The site also introduces [SkillNet-Gym](http://skillnet.openkg.cn/skillgym) for skill graph construction and lifecycle benchmarking, and [SkillNet-Fabric](http://skillnet.openkg.cn/skillfabric) for Wiki-based skill routing, including research results and a guided routing demo.
+## ⚡ Quick start
 
-<div align="center">
-
-<video src="https://github.com/user-attachments/assets/9f9d35b0-36fd-4d7d-a072-39afa380b241" controls="controls" width="800" preload="metadata"></video>
-
-</div>
-
----
-
-## Local Browser Interface
-
-The [browser interface](skillnet-ai/src/skillnet_ai/web/ui/README.md) is part of the
-Python package. Browse your own skill folders, inspect saved analysis graphs,
-and follow relationship evidence to the original source lines.
-
-Available in **skillnet-ai 0.1.2+**. Install and launch it with:
-
-```bash
-pip install "skillnet-ai[ui]>=0.1.2"
-skillnet ui --skills-dir "/absolute/path/to/skills"
-```
-
-Open `http://127.0.0.1:8765`. Choose **Current skill files** to read the sources or
-**Analysis results** to explore saved `compose_with` and `similar_to` relationships.
-You can also import a `graph.json` generated by `skillnet analyze`.
-
-Packaged releases include the website; users do not need Node.js or model keys
-to browse. Generate analysis separately with the SDK or CLI, then view the same
-results here. The interface starts with an empty personal library.
-
----
-
-## Python SDK
-
-### Install
-
-Requires Python 3.10 or newer.
+Search the [public catalog](https://skillnet.openkg.cn/resources) in your browser, or try a search in your terminal with Python 3.10+. Neither requires a model API key.
 
 ```bash
 pip install skillnet-ai
+skillnet search "code review" --limit 3
 ```
 
-Install optional dependencies for analysis and routing:
+You’ll see up to three matches with their descriptions, sources and available ratings. Open a result to check the instructions, dependencies and license before you download it.
+
+[Download and validate a skill](SKILLNET_GUIDE.md#install) or [search from Python](SKILLNET_GUIDE.md#python-search).
+
+Keep downloaded skills and [skills you create](#create) in the same local library. **How does an agent choose the right skills for a task?**
+
+<a name="how"></a>
+
+## How SkillNet works
+
+**Search** finds skills in the public catalog. **Routing** selects skills you already have. It considers the tools each skill requires and whether one skill produces what another needs.
+
+<p align="center">
+  <img src="assets/skillnet-readme/how-en.png" alt="Public skills, repositories, documents and task histories feed a local index. Task routing returns selected skills with reasons." width="900">
+</p>
+
+1. **Index your library.** `analyze` reads the local skill files and records their inputs, outputs and constraints. It builds a relationship graph, a search index and a Wiki. Rebuild the index when the files change.
+2. **Choose skills for a task.** `route` searches this index and returns the names, paths and reasons for its recommendations. Your agent decides which skills to run and in what order.
+
+To inspect the connections, open the [local UI](#local-ui). To build an index and route a task in code, see the [Python example](#routing).
+
+<a name="local-ui"></a>
+
+## Explore your library locally
+
+Browse skill files, follow a connection in the graph and check the lines that explain it. Viewing a saved graph requires no model key.
 
 ```bash
-pip install "skillnet-ai[graph]"         # scenario analysis
-pip install "skillnet-ai[graph,claude]"  # analysis and routing via Claude
-pip install "skillnet-ai[graph,codex]"   # analysis and routing via Codex
-pip install "skillnet-ai[graph,dsh]"     # analysis and routing via DeepSeek Harness
+pip install "skillnet-ai[ui]"
+skillnet ui
 ```
 
-### Initialize
+<p align="center">
+  <img src="assets/skillnet-readme/workbench-en.png" alt="Preview of a local library with nine skills and links from an outline to article and slide creation." width="900">
+</p>
 
-```python
-from skillnet_ai import SkillNetClient
+**The screenshot shows the [workbench built from source](skillnet-ai/src/skillnet_ai/web/ui/README.md#develop-and-build).** Release 0.1.5 lets you browse skills and graphs. The new workbench also lets you review GitHub packages before installing them, write drafts and confirm when to use your configured models to generate, evaluate or analyze skills.
 
-client = SkillNetClient()
-```
+To try the graph, [download the sample library](assets/skillnet-readme/Workspace.json) and import it in the [local UI](http://127.0.0.1:8765).
 
-The client reads environment variables and saved settings. See
-[Configuration](#configuration) to set up model endpoints or GitHub authentication.
+[Load your own skills](SKILLNET_GUIDE.md#browse) &nbsp;&nbsp; [Compare two routing decisions](SKILLNET_GUIDE.md#examples)
 
-### Search
+<a name="sdk"></a>
 
-Search the hosted SkillNet catalog by keyword or semantic intent. Keyword search
-uses BM25 and ranks results by relevance by default; vector search uses the
-search service's embeddings.
+## Python SDK and CLI
 
-The SDK and CLI default to keyword relevance starting with `skillnet-ai` 0.1.4.
-Upgrade with `pip install --upgrade skillnet-ai`; use `sort_by="stars"` or
-`--sort-by stars` for explicit star-based sorting.
+The Python SDK and CLI support all six operations. Start with `analyze` if your skills are already on disk. Each command below is an independent example.
 
-```python
-results = client.search(
-    q="analyze financial PDF reports",
-    mode="vector",
-    threshold=0.85,
-    limit=10,
-)
+| Method | Purpose | CLI example |
+| --- | --- | --- |
+| [`search`](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md#search) | Search public skills | `skillnet search "writing" --limit 3` |
+| [`download`](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md#download) | Install a skill folder | `skillnet download <url> -d ./my_skills` |
+| [`create`](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md#create) | Generate a skill | `skillnet create --prompt "Draft release notes" -d ./my_skills` |
+| [`evaluate`](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md#evaluate) | Review skill quality | `skillnet evaluate ./my_skills/skillnet` |
+| [`analyze`](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md#analyze) | Build a local index | `skillnet analyze ./my_skills` |
+| [`route`](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md#route) | Select skills for a task | `skillnet route "Review this patch" --index-dir ./my_skills/.skillnet` |
 
-for skill in results:
-    print(skill.skill_name, skill.stars, skill.skill_url)
-```
+If `skillnet` is missing from your PATH, use `python -m skillnet_ai`. Run `skillnet <command> --help` to see options. For scripts, add `--json` to get `ok`, `data` and `error` on stdout. Logs go to stderr.
 
-### Download
+<a name="create"></a>
 
-Download a GitHub skill folder and its resources, check its structure, and return
-the installed path. Use `overwrite=True` to replace an existing folder.
+### Create and evaluate your own skills
 
-```python
-local_path = client.download(
-    url="https://github.com/anthropics/skills/tree/main/skills/pdf",
-    target_dir="./my_skills",
-)
-print(local_path)
-```
+Describe a task or provide a repository, document or execution trace. `create` turns that input into a skill. `evaluate` reviews the instructions and supporting files without running the scripts. It explains its ratings for safety, completeness, executability, maintainability and cost awareness.
 
-### Create
+[Create and evaluate skills in Python](SKILLNET_GUIDE.md#create)
 
-Generate skill packages from a prompt, repository, document, or execution trace.
-Choose one source per call; the result is a list of generated directory paths.
+<a name="routing"></a>
 
-```python
-paths = client.create(
-    prompt=(
-        "Create a csv-quality-checker skill that checks CSV files for missing "
-        "values and duplicate rows without modifying the input."
-    ),
-    output_dir="./my_skills",
-)
-print(paths)
+### Analyze and route with Python
 
-client.create(
-    github_url="https://github.com/zjunlp/DeepKE",
-    output_dir="./my_skills",
-)
+Reuse one index across tasks. A query returns up to `k` skills and may return no match. [Configure the model, embeddings and routing backend](#configuration) before routing a task.
 
-client.create(
-    office_file="./guide.pdf",
-    output_dir="./my_skills",
-)
-```
+[Build an index and route a task in Python](SKILLNET_GUIDE.md#route)
 
-### Evaluate
+<a name="configuration"></a>
 
-Assess a local skill or GitHub skill URL across five quality dimensions. Each
-dimension contains a `level` (`Good`, `Average`, or `Poor`) and a `reason`.
-Evaluation reviews the skill's instructions and supporting files without executing
-its scripts.
+### Installation and configuration
 
-```python
-report = client.evaluate("./my_skills/pdf")
-print(report["safety"]["level"], report["safety"]["reason"])
-print(report["maintainability"]["level"], report["maintainability"]["reason"])
-```
+Search, public downloads, local validation and browsing saved results require no model API key. For model-backed features, install the extras you need.
 
-### Analyze
+| Operation | Requirements |
+| --- | --- |
+| Create and evaluate | An OpenAI-compatible Chat Completions endpoint. |
+| Analyze | `skillnet-ai[graph]`, a chat model, and an embedding endpoint. |
+| Route | The embedding endpoint used to build the index and one Explorer backend. Install `[graph,claude]`, `[graph,codex]` or `[graph,dsh]`. |
 
-Extract scenarios and capabilities from local skills, then build a reusable
-relationship graph, retrieval index and Wiki for routing.
+[Setup commands and environment variables](SKILLNET_GUIDE.md#configure)
 
-```python
-analysis = client.analyze("./my_skills", output_dir="./skillnet_index")
-print(analysis.index_dir)
-print(analysis.skill_count, analysis.relation_counts)
-```
+[Python SDK](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md#python-sdk) &nbsp;&nbsp; [CLI reference](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md#cli) &nbsp;&nbsp; [Installation options](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md#installation)
 
-The graph has two relations: directed `compose_with` for an output or state from
-one skill that supports another, and undirected `similar_to` for comparable
-capabilities. Both are tied to specific scenarios.
-
-`analyze` reads direct child folders containing `SKILL.md`. Its default output is
-`<skills_dir>/.skillnet`; pass `output_dir` to choose another location. Reanalyze
-after editing skills to update the snapshot used by routing.
-See [analysis options and index details](skillnet-ai/README.md#analyze).
-
-### Route
-
-Select up to `k` skills for a task using an index created by `analyze`. Hybrid
-search and graph expansion identify candidates; a Claude, Codex or DeepSeek Harness SDK
-compares them in a task Wiki containing skill profiles, relationships, and source text.
-
-```python
-result = client.route(
-    "Extract tables from my PDF report and check the resulting CSV "
-    "for missing values and duplicate rows.",
-    index_dir="./skillnet_index",
-    k=5,
-)
-for skill in result.skills:
-    print(skill.skill_id, skill.name, skill.path, skill.reason)
-```
-
-Relations guide candidate exploration; the task and each skill's constraints
-determine the final selection.
-
-`route` returns `skills` (`skill_id`, `name`, `path`, `reason`) and available SDK
-`usage`. It selects up to `k` skills, possibly none. The selected set may cover
-only part of a task, and its order does not specify execution order.
-
-See [routing options](skillnet-ai/README.md#route) and
-[endpoint configuration](skillnet-ai/README.md#analysis-and-routing-endpoints).
-
-## CLI
-
-The CLI exposes the same six operations. Use `python -m skillnet_ai` wherever
-the `skillnet` command is unavailable on your PATH.
-
-| Command | What it does | Example |
-| :-- | :-- | :-- |
-| `search` | Search SkillNet | `skillnet search "pdf" --mode vector` |
-| `download` | Install a skill | `skillnet download <url> -d ./my_skills` |
-| `create` | Create a skill package | `skillnet create --prompt "A skill for table extraction"` |
-| `evaluate` | Evaluate a local or remote skill | `skillnet evaluate ./my_skill` |
-| `analyze` | Build a local scenario graph and index | `skillnet analyze ./my_skills --output-dir ./skillnet_index` |
-| `route` | Select local skills for a task | `skillnet route "analyze my CSV" --index-dir ./skillnet_index` |
-| `ui` | Browse local skills and saved analysis | `skillnet ui --skills-dir /absolute/path/to/skills` |
-
-Use `skillnet <command> --help` for full options, or see the
-[CLI examples](skillnet-ai/README.md#cli). Add `--json` for a structured
-`{ok, data, error}` response on stdout; logs go to stderr.
-
-`create` checks the generated package structure; add `--evaluate` to request a
-model assessment as well. Use `skillnet validate <skill_dir>` for a local structure
-check without a model call.
-
-## Configuration
-
-Search and public downloads need no API key. Create, evaluate, and analyze use an
-OpenAI-compatible Chat Completions endpoint. Analyze also needs an embedding
-endpoint; route uses that same embedding endpoint and a separately configured
-Claude, Codex or DeepSeek Harness SDK.
-
-Settings resolve in this order: explicit arguments → environment variables →
-user configuration → defaults. Load any `.env` file into your environment before
-calling the SDK; it does not load one automatically.
-
-| Variable | Purpose | Default |
-| :-- | :-- | :-- |
-| `API_KEY` | `create`, `evaluate`, `analyze` | unset |
-| `BASE_URL` | Chat Completions endpoint for create, evaluate and analyze | `https://api.openai.com/v1` |
-| `SKILLNET_MODEL` | Model for create, evaluate, and analyze | `gpt-4o` |
-| `GITHUB_TOKEN` | Private repos or higher GitHub rate limits | unset |
-| `GITHUB_MIRROR` | Public download fallback; disabled with GitHub authentication | unset |
-| `SKILLNET_API_URL` | Hosted search service URL | `http://api-skillnet.openkg.cn` |
-| `EMBEDDING_API_KEY` | `analyze` and `route` | unset |
-| `EMBEDDING_BASE_URL` | `analyze` and `route` | unset |
-| `EMBEDDING_MODEL` | `analyze` and `route` | unset |
-| `SKILLNET_EXPLORER_BACKEND` | `route`: claude, codex or dsh | `claude` |
-| `SKILLNET_EXPLORER_API_KEY` | `route` SDK credential | unset |
-| `SKILLNET_EXPLORER_BASE_URL` | `route` SDK-compatible base URL | unset |
-| `SKILLNET_EXPLORER_MODEL` | `route` SDK model | unset |
-
-Linux and macOS:
-
-```bash
-export API_KEY="your-api-key"
-export BASE_URL="https://api.openai.com/v1"
-export SKILLNET_MODEL="gpt-4o"
-```
-
-Windows PowerShell:
-
-```powershell
-$env:API_KEY = "your-api-key"
-$env:BASE_URL = "https://api.openai.com/v1"
-$env:SKILLNET_MODEL = "gpt-4o"
-```
-
-Analysis and routing require additional settings from the table above. See
-[endpoint configuration](skillnet-ai/README.md#analysis-and-routing-endpoints)
-for complete examples. `skillnet configure --interactive` saves settings locally;
-`skillnet doctor --json` checks configuration and optional dependencies.
-
----
+<a name="api"></a>
 
 ## REST API
 
-The SkillNet search API is public and requires no authentication.
+Query the public catalog without an account or a Python installation. The public endpoint below uses HTTP. Use public search terms only.
 
 ```bash
-curl "http://api-skillnet.openkg.cn/v1/search?q=pdf&limit=5"
-curl "http://api-skillnet.openkg.cn/v1/search?q=reading%20charts&mode=vector&threshold=0.8"
+curl "http://api-skillnet.openkg.cn/v1/search?q=writing&limit=3"
 ```
 
-<details>
-<summary><b>Search API parameters</b></summary>
+[Search parameters and semantic queries](SKILLNET_GUIDE.md#rest)
 
-**Endpoint:** `GET http://api-skillnet.openkg.cn/v1/search`
+<a name="agents"></a>
 
-| Parameter | Type | Default | Description |
-| :-- | :-- | :-- | :-- |
-| `q` | string | required | Search query, keywords or natural language |
-| `mode` | string | `keyword` | `keyword` or `vector` |
-| `category` | string | unset | Filter by category |
-| `limit` | int | `10` | Results per page, max 50 |
-| `page` | int | `1` | Page number, keyword mode only |
-| `min_stars` | int | `0` | Minimum star count, keyword mode only |
-| `sort_by` | string | `relevance` | `relevance`, `stars` or `recent`, descending; keyword mode only |
-| `threshold` | float | `0.8` | Similarity threshold, vector mode only |
+## Use SkillNet in an agent
 
-</details>
+Install the [SkillNet skill](https://github.com/zjunlp/SkillNet/tree/main/skills/skillnet) to let an agent call all six operations. Copy the entire folder with its scripts and references, then make sure the agent can run the CLI. [Setup and troubleshooting](https://github.com/zjunlp/SkillNet/blob/main/skills/skillnet/references/setup.md).
 
----
+| Host | Where to start |
+| --- | --- |
+| Claude Code, Codex and other compatible agents | [Installation by host](https://github.com/zjunlp/SkillNet/blob/main/skills/skillnet/references/platforms.md) &nbsp;&nbsp; [Claude Code demo](https://github.com/zjunlp/SkillNet/blob/main/assets/media/claude-code-demo.mp4) |
+| OpenClaw | [SkillNet in OpenClaw](https://github.com/zjunlp/SkillNet/blob/main/assets/media/openclaw-demo.mp4) |
+| JiuwenSwarm | Choose SkillNet in the [skill marketplace](https://github.com/openJiuwen-ai/jiuwenswarm/blob/develop/docs/en/Skills.md#install-from-skillnet). |
+| DeepSeek Harness | [Optional sidebar and chat plugin](https://github.com/zjunlp/SkillNet-dsh#install-via-dsh) |
+| MCP clients | Connect through the [community server](https://github.com/CycleChain/skillnet-mcp) maintained by CycleChain. |
 
-## Use SkillNet Inside Agents
+[Set up the community MCP server](SKILLNET_GUIDE.md#mcp)
 
-Install the [SkillNet skill](skills/skillnet/) to give your agent access to all
-six operations. See [installation and configuration](skills/skillnet/references/setup.md)
-and [agent setup](skills/skillnet/references/platforms.md) for instructions.
+<a name="research"></a>
 
-The demo below shows Claude Code using the SkillNet skill.
+## 🔬 Research and benchmarks
 
-<div align="center">
+In [<i>SkillNet: Create, Evaluate, and Connect AI Skills</i>](https://arxiv.org/html/2603.04448v3), we distilled expert trajectories into skill collections for three environments. We measured the average reward and the number of interaction steps when agents reused these skills on new tasks.
 
-<video src="https://github.com/user-attachments/assets/ae6020d9-6846-4672-84ce-fa9c8057e92b" controls="controls" width="800" preload="metadata"></video>
+<p align="center">
+  <img src="assets/skillnet-readme/bench-en.png" width="900" alt="Mean rewards with ReAct and with SkillNet on ALFWorld, WebShop and ScienceWorld">
+</p>
 
-</div>
+Each environment uses its own skill collection. Higher rewards are better. [View the scores](SKILLNET_GUIDE.md#results).
 
-### Model Context Protocol
+[Full results](https://arxiv.org/html/2603.04448v3#S3.T1) &nbsp;&nbsp; [Experiment code and setup](https://github.com/zjunlp/SkillNet/tree/main/experiments) &nbsp;&nbsp; [Benchmark skills](https://github.com/zjunlp/SkillNet/tree/main/experiments/src/skills) &nbsp;&nbsp; [Hugging Face blog](https://huggingface.co/blog/xzwnlp/skillnet)
 
-The community [SkillNet MCP server](https://github.com/CycleChain/skillnet-mcp),
-maintained by [CycleChain](https://github.com/CycleChain), wraps the SkillNet CLI.
-It requires Python, Node.js, and an installed `skillnet-ai` package.
+[Run the benchmark scripts](SKILLNET_GUIDE.md#runs) &nbsp;&nbsp; [Examples and notebooks](SKILLNET_GUIDE.md#notebooks)
 
-```bash
-git clone https://github.com/CycleChain/skillnet-mcp
-cd skillnet-mcp
-npm install
-```
+<a name="projects"></a>
 
-Docker:
+## 🧩 Sister projects
 
-```bash
-docker pull fmdogancan/skillnet-mcp:latest
-```
+- [**SkillNet-Gym**](https://github.com/zjunlp/SkillNet-Gym) tests how agents build and combine skills on executable tasks. [Explore the benchmark →](https://skillnet.openkg.cn/skillgym)
+- [**SkillNet-Fabric**](https://github.com/zjunlp/SkillNet-Fabric) uses a task-specific Wiki to select skills from a large library. [Watch the routing demo →](https://skillnet.openkg.cn/skillfabric)
+- [**SkillNet-DSH**](https://github.com/zjunlp/SkillNet-dsh) is an optional DeepSeek Harness plugin for finding skills and using them in chat. [Install the plugin →](https://github.com/zjunlp/SkillNet-dsh#quick-start)
 
-Follow the [MCP setup guide](https://github.com/CycleChain/skillnet-mcp#ide--tool-configuration-guide)
-to register the server with your agent and check its available tools and
-configuration requirements.
+<a name="community"></a>
 
-### OpenClaw and JiuwenClaw
+## Roadmap and contributions
 
-SkillNet is available in [OpenClaw](https://github.com/openclaw/openclaw) as a
-skill, while [JiuwenClaw](https://github.com/openJiuwen-ai/jiuwenclaw) incorporates
-it into its skill marketplace. See the [JiuwenClaw guide](./examples/JiuwenClaw/README.md).
+- Test routing across more local libraries and extend SkillNet-Fabric to search across collections.
+- Improve skill evaluation and regression tests, and curate more collections and routing Wikis.
+- Expand the evaluation and training environments in SkillNet-Gym.
 
-The demo below shows SkillNet running inside OpenClaw to discover and use reusable skills.
+Contributions are welcome. [Report a problem](https://github.com/zjunlp/SkillNet/issues) with a minimal example, share a workflow, or submit a focused pull request. See the [development guide](https://github.com/zjunlp/SkillNet/blob/main/skillnet-ai/README.md#contributing) for local setup and tests.
 
-<div align="center">
-
-<video src="https://github.com/user-attachments/assets/9d49a00c-827d-47a4-8954-0e6b977ca547" controls="controls" width="800" preload="metadata"></video>
-
-</div>
-
----
-
-## Examples and Experiments
-
-### Scientific discovery
-
-The scientific workflow notebook illustrates skill discovery and reuse for
-scRNA-seq analysis, pathway lookup, and target validation. It uses a predefined
-plan and simulated data for parts of the demonstration.
-
-![Scientific discovery demo](assets/media/scientific-discovery.gif)
-
-[Open the scientific workflow notebook](./examples/scientific_workflow_demo.ipynb).
-
-### More examples and benchmarks
-
-- [`examples/`](./examples): SDK demos and notebook workflows.
-- [`experiments/`](./experiments): reproduction scripts for ALFWorld, WebShop, and ScienceWorld.
-
-Complete the [benchmark environment setup](experiments/README.md) before running
-the experiments. Each benchmark has separate environment and data dependencies.
-
-```bash
-cd experiments
-
-python alfworld_run.py --model o4-mini --split dev --max_workers 10 --exp_name alf_test --use_skill
-python scienceworld_run.py --model o4-mini --split test --max_workers 5 --exp_name sci_test --use_skill
-python webshop_run.py --model o4-mini --max_workers 3 --exp_name web_test --use_skill
-```
-
----
-
-## Roadmap
-
-- Broader evaluation of task routing across local skill libraries.
-- More curated skill collections and routing Wikis.
-- Stronger skill evaluation and regression testing.
-- Extend SkillNet-Fabric routing across skill collections.
-- Expand SkillNet-Gym lifecycle evaluation and training environments.
-
----
-
-## Contributing
-
-Contributions are welcome: bug fixes, documentation, examples, integrations, and new skills all help. Please keep pull requests focused and include reproduction steps or examples when possible.
-
-See the [SDK development guide](skillnet-ai/README.md#contributing) for code
-organization and local checks.
-
----
+<a name="citation"></a>
 
 ## Citation
 
-If SkillNet is useful in your research or agent system, please cite:
+If you use SkillNet in your research or agent system, please cite the paper.
 
 ```bibtex
 @article{liang2026skillnet,
@@ -484,7 +254,4 @@ If SkillNet is useful in your research or agent system, please cite:
 
 ---
 
-## License
-
-SkillNet is licensed under [MIT](LICENSE). Skills from external repositories
-retain their own licenses.
+SkillNet is licensed under [MIT](https://github.com/zjunlp/SkillNet/blob/main/LICENSE). External skills retain their own licenses. &nbsp;&nbsp; [Back to top ↑](#top)

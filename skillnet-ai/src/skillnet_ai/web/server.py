@@ -17,6 +17,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
+from skillnet_ai.web.catalog import Query, search_public
+from skillnet_ai.web.jobs import Action, Workbench, capabilities
 from skillnet_ai.web.library import absolute_directory, read_library
 
 
@@ -36,10 +38,18 @@ def create_app(
     browser_url: str | None = None,
 ) -> FastAPI:
     """Create the app without starting a server, creating folders or opening a browser."""
-    initial_path = str(absolute_directory(str(skills_dir))) if skills_dir else None
+    initial_path = str(absolute_directory(str(skills_dir.expanduser().absolute()))) if skills_dir else None
     assets = static_dir or Path(__file__).parent / "static"
     if not dev and not (assets / "index.html").is_file():
         raise ValueError("Web assets are missing. Build web/ui with npm run build before starting.")
+
+    workbench = Workbench()
+    searches = asyncio.Semaphore(2)
+
+    async def prune() -> None:
+        while True:
+            await asyncio.sleep(60)
+            await run_in_threadpool(workbench.expire)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -48,9 +58,15 @@ def create_app(
             timer = threading.Timer(0.5, webbrowser.open, args=(browser_url,))
             timer.daemon = True
             timer.start()
-        yield
-        if timer:
-            timer.cancel()
+        reaper = asyncio.create_task(prune())
+        try:
+            yield
+        finally:
+            if timer:
+                timer.cancel()
+            reaper.cancel()
+            await asyncio.gather(reaper, return_exceptions=True)
+            await run_in_threadpool(workbench.expire, True)
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     # Bound concurrent disk scans without blocking the event loop.
@@ -62,7 +78,11 @@ def create_app(
     ) -> Response:
         host = request.headers.get("host", "")
         try:
-            local = urlsplit(f"http://{host}").hostname in {"127.0.0.1", "localhost"}
+            parsed = urlsplit(f"http://{host}")
+            local = parsed.hostname in {"127.0.0.1", "localhost"} and host in {
+                parsed.hostname,
+                f"{parsed.hostname}:{parsed.port}",
+            }
         except ValueError:
             local = False
         if not local:
@@ -76,6 +96,8 @@ def create_app(
                     {"error": "A same-origin request is required."}, status_code=403
                 )
         response = await call_next(request)
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Content-Type-Options"] = "nosniff"
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
@@ -87,13 +109,7 @@ def create_app(
 
     @app.post("/api/local-library")
     async def library(request: Request) -> Any:
-        if request.headers.get("content-type", "").split(";")[0] != "application/json":
-            raise HTTPException(415, "Expected application/json.")
-        body = bytearray()
-        async for chunk in request.stream():
-            body.extend(chunk)
-            if len(body) > 8192:
-                raise HTTPException(413, "Request body exceeds 8 KB.")
+        body = await bounded(request, 8192)
         try:
             value = LibraryRequest.model_validate(json.loads(body))
         except ValueError:
@@ -106,9 +122,46 @@ def create_app(
             if not value.sourcePath:
                 raise ValueError("Enter a skills folder path.")
             async with reads:
-                return await run_in_threadpool(read_library, value.sourcePath, value.indexPath)
+                result = await run_in_threadpool(read_library, value.sourcePath, value.indexPath)
+                workbench.roots.add(Path(result["sourcePath"]))
+                return result
         except (OSError, ValueError) as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
+
+    async def bounded(request: Request, limit: int) -> bytes:
+        if request.headers.get("content-type", "").split(";")[0] != "application/json":
+            raise HTTPException(415, "Expected application/json.")
+        data = bytearray()
+        async for chunk in request.stream():
+            data.extend(chunk)
+            if len(data) > limit:
+                raise HTTPException(413, "Request too large.")
+        return bytes(data)
+
+    @app.get("/api/capabilities")
+    def available() -> dict[str, Any]:
+        return capabilities()
+
+    @app.post("/api/public-search")
+    async def search(request: Request) -> Any:
+        try:
+            params = Query.model_validate_json(await bounded(request, 4096))
+        except ValueError:
+            return JSONResponse({"error": "query"}, status_code=400)
+        if searches.locked():
+            return JSONResponse({"error": "busy"}, status_code=429)
+        async with searches:
+            return await run_in_threadpool(search_public, params)
+
+    @app.post("/api/jobs")
+    async def jobs(request: Request) -> Any:
+        try:
+            task = Action.model_validate_json(await bounded(request, 800 * 1024))
+            return await run_in_threadpool(workbench.handle, task)
+        except FileExistsError:
+            return JSONResponse({"state": "failed", "error": "conflict"}, status_code=409)
+        except (OSError, ValueError):
+            return JSONResponse({"state": "failed", "error": "invalid"}, status_code=400)
 
     if (assets / "index.html").is_file():
         app.mount("/", StaticFiles(directory=assets, html=True), name="ui")

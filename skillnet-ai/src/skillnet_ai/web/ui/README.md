@@ -1,63 +1,62 @@
 # SkillNet browser interface
 
-Browse local skills, their source files, and saved analysis results. The interface
-uses the SDK's `compose_with` and `similar_to` relationships. It never runs a model,
-evaluates a skill, or executes skill scripts.
+Open a local library, inspect relationships and trace them to the source lines
+that support them. Browsing a saved graph needs no model key or DSH installation.
 
 ## Use an installed release
 
-Requires **skillnet-ai 0.1.2+**. For a source checkout, follow
-[Develop and build](#develop-and-build).
-
 ```bash
-pip install "skillnet-ai[ui]>=0.1.2"
-skillnet ui
-skillnet ui --skills-dir "/absolute/path/to/skills"
+pip install "skillnet-ai[ui]"
+skillnet ui --skills-dir ./my_skills
 ```
 
-The service listens on `127.0.0.1:8765` and opens your browser. Use `--no-browser`
-to suppress opening a tab, or `--port` to change the port. Stop it with Ctrl+C.
-No Node.js, database, model key, or repository checkout is needed to browse.
+Use an existing directory or omit `--skills-dir` to choose one in the browser.
+The server listens on `127.0.0.1:8765`. Use `--no-browser` to suppress opening a
+tab or `--port` to change the port. Stop the service with Ctrl+C. Release 0.1.5
+ships the earlier browser. The following workbench features are available
+[when built from source](#develop-and-build).
 
-Select a library, then choose **Current skill files** or an available analysis
-snapshot in **View**. The graph shows up to 10 neighbors at one hop or 16 at two
-hops; **List** searches all relationships in the selected dataset. A two-hop
-neighborhood is not an execution plan.
+## Work with skills
 
-A skills folder directly contains one folder per skill, each with `SKILL.md`.
-Opening the interface does not create folders. **Create my skill library** creates
-`~/.skillnet/skills` only when clicked. **Refresh folder** rereads the files.
-Removing a connection only removes its browser record.
-
-Generate analysis separately, using the same installed SDK:
-
-```bash
-pip install "skillnet-ai[graph]"
-skillnet download "<GitHub skill folder URL>" --target-dir "<skills folder>"
-skillnet create --prompt "..." --output-dir "<skills folder>"
-skillnet analyze "<skills folder>"
-```
-
-Create and analyze require model configuration; see the SDK README. The interface
-reads `.skillnet/CURRENT`, or a custom analysis output directory. Analysis errors
-leave current source browsing available. Changed, removed, and newly added skills
-are reported; evidence always points to the source saved at analysis time.
+- **My library** opens a folder with one subdirectory per skill, each containing
+  `SKILL.md`. Read current files, inspect a saved index or import a complete
+  `graph.json`. Follow a connection to its evidence. Evidence refers to the
+  snapshot at analysis time. Refresh after external edits and rerun analysis
+  to update the graph. Imported graphs are read-only.
+- **Discover** searches the public catalog. The SDK default requires explicit
+  consent to send terms over unencrypted HTTP. Use public terms only. To use
+  a trusted HTTPS catalog, set `SKILLNET_API_URL` before launching the server.
+  Check the GitHub repository, file list and instructions before installing.
+  Public previews use unauthenticated GitHub requests and can hit rate limits.
+- **Create** lets you edit a draft and validate it with the SDK. Connect a
+  writable library to install a reviewed skill. Replacing a folder requires
+  explicit confirmation and preserves the previous directory as a hidden
+  backup. Extra files are retained in that backup. The UI does not run skill scripts.
+- **Settings** checks the local SDK configuration without contacting a provider.
+  Use `skillnet configure --interactive` in a terminal. Generation sends your
+  prompt to the chat provider. Evaluation sends the selected skill. Analysis
+  sends skill content to chat and embedding providers and writes the default
+  `.skillnet` index. It needs the `graph` extra. Review each request before
+  confirming it. Provider fees may apply. Cancelling stops the local job, but
+  requests already accepted by a provider may still incur charges.
 
 ## Saved data and limits
 
-- Local imports accept complete SDK `GraphSnapshot v1` files. Parsing happens in
-  the browser, without upload. Imported snapshots and directory connections are
-  saved in IndexedDB; the last library, content, and selected skill are saved in
-  localStorage. Storage is specific to the browser and host/port.
-- Limits: 20 MB per import or source library, 5,000 skills, 20,000 relationships.
-  The skill list shows the first 200 matches; search narrows the list.
+- Graph imports stay in the browser. IndexedDB and local storage keep connections,
+  imported graphs and preferences per origin. Drafts use session storage.
+  Disconnecting a library leaves its files on disk.
+- A library can contain up to 5,000 skills, 20,000 relationships and 20 MB of
+  source text. Package review accepts up to 512 entries, 32 MB total and a
+  512 KB `SKILL.md`. Linked paths are excluded from installation.
+- One operation runs at a time. Temporary previews expire after 30 minutes or
+  when you close the review. A provider failure leaves existing skill files intact.
 
 ## Develop and build
 
 From `skillnet-ai/`, install the Python source and optional web dependencies:
 
 ```bash
-python -m pip install -e ".[ui]"
+python -m pip install -e ".[ui,graph]"
 ```
 
 From this `web/ui/` directory, using Node.js 20 or 22+:
@@ -77,7 +76,7 @@ npm run dev
 ```
 
 Vite runs at `127.0.0.1:5173` and proxies `/api` to the Python service on port 8765.
-The file APIs have one Python implementation; Vite does not read skill folders.
+The Python service handles file access.
 Use `npm run format:check` to check TypeScript/CSS formatting.
 
 ## Release
@@ -90,8 +89,7 @@ npm --prefix src/skillnet_ai/web/ui run build
 python -m build
 ```
 
-The wheel includes Python modules and `web/static/`, not React development
-sources or `node_modules`. The source distribution includes the UI sources and
+The wheel includes Python modules and `web/static/`. The source distribution includes the UI sources and
 prebuilt website, so installing an sdist does not require Node. Build output is
 ignored by Git; package builds fail explicitly when the website has not been built.
 The SDK and website share the Python distribution version. No example libraries,

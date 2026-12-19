@@ -7,5 +7,7 @@ include src/skillnet_ai/web/ui/vite.config.ts
 include src/skillnet_ai/web/ui/index.html
 include src/skillnet_ai/web/ui/README.md
 include src/skillnet_ai/web/ui/.prettierrc.json
-recursive-include src/skillnet_ai/web/ui/src *.ts *.tsx *.css
+recursive-include src/skillnet_ai/web/ui/src *.ts *.tsx *.css *.json
 recursive-include src/skillnet_ai/web/ui/public *.png
+include src/skillnet_ai/web/ui/NOTICE
+include src/skillnet_ai/web/ui/theme.ts
