@@ -11,7 +11,7 @@ from urllib.parse import quote, unquote, urlencode, urlsplit
 import requests
 
 from skillnet_ai.core.config import resolve_settings
-from skillnet_ai.core.validation import validate_skill
+from skillnet_ai.core.validation import is_reserved_name, validate_skill
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ def _safe_relative(path: str) -> PurePosixPath:
     if (not path or "\\" in path or "\x00" in path or parts.is_absolute()
             or PureWindowsPath(path).drive or any(p in {".", ".."} for p in path.split("/"))
             or any(any(c in p for c in '<>:"|?*') or p.endswith((".", " "))
-                   or PureWindowsPath(p).is_reserved() for p in parts.parts)):
+                   or is_reserved_name(p) for p in parts.parts)):
         raise ValueError("GitHub file path is not a portable relative path.")
     return parts
 

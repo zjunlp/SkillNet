@@ -7,7 +7,7 @@ import pytest
 import requests
 
 from skillnet_ai.core.validation import validate_skill
-from skillnet_ai.downloader import SkillDownloader
+from skillnet_ai.downloader import SkillDownloader, _safe_relative
 
 
 def response(status, content=b""):
@@ -16,6 +16,12 @@ def response(status, content=b""):
     value._content = content
     value._content_consumed = True
     return value
+
+
+@pytest.mark.parametrize("path", ["scripts/nul", "NUL.txt", "com1/run.py"])
+def test_reserved_windows_names_are_rejected(path):
+    with pytest.raises(ValueError, match="portable"):
+        _safe_relative(path)
 
 
 def test_downloader_retries_a_cut_response_body(monkeypatch):
