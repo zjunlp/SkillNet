@@ -6,11 +6,12 @@ import json
 import os
 import re
 import sys
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 from typing import Any
 
 from skillnet_ai.core.validation import (
     DIMENSIONS,
+    is_reserved_name,
     parse_frontmatter,
     validate_evaluation,
     validate_skill,
@@ -28,7 +29,7 @@ def child(root: Path, name: str) -> Path:
         or name.startswith(".")
         or name.endswith((" ", "."))
         or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
-        or PureWindowsPath(name).is_reserved()
+        or is_reserved_name(name)
     ):
         raise ValueError("Invalid folder name")
     path = root / name

@@ -1,14 +1,23 @@
 """Offline Agent Skills structure checks; no model call or script execution."""
 
+import ntpath
 import os
 import re
-from pathlib import Path
+import sys
+from pathlib import Path, PureWindowsPath
 
 import yaml
 
 from skillnet_ai.core.models import Citation, SkillProfile
 
 DIMENSIONS = ("safety", "completeness", "executability", "maintainability", "cost_awareness")
+
+
+def is_reserved_name(name: str) -> bool:
+    """Whether Windows reserves this file name (nul, com1, ...), checked on every platform."""
+    if sys.version_info >= (3, 13):
+        return ntpath.isreserved(name)
+    return PureWindowsPath(name).is_reserved()
 
 
 def parse_frontmatter(text: str) -> dict:
